@@ -158,6 +158,16 @@ function defaults(){
 }
 let S;
 /* ---------- standard progress subtasks (from Matt's materials) ---------- */
+// Operation: Zero Day mission names — edit this list if the game's final names change.
+const CYBER_MISSIONS=[
+  'Oath signed',
+  'M1 Hidden in the Source',
+  'M2 Codebreaker',
+  'M3 Password Defender',
+  'M4 Phish Hunter',
+  'M5 Terminal Detective',
+  'Bonus: Decode the Signal'
+];
 const SUBS={
  '6th':{tracks:[],levels:[{key:'P',label:'Plan',short:'Plan',hint:'Plan to game'},{key:'B',label:'Build',short:'Build',hint:'Game works'},{key:'E',label:'Win, lose, restart',short:'End',hint:'Win / lose / restart'},{key:'T',label:'Test and fix',short:'Test',hint:'Test and fix'},{key:'X',label:'Explain-It',short:'Explain',hint:'Explain-It check'}],
   subs:{P:['Game Plan filled in','Storyboard sketched','Plan sign-off','Pseudocode written'],B:['Player moves with controls','Goal works','Obstacle works','Score changes'],E:['Can win','Can lose','Restart starts fresh'],T:['Bug logged + fix tried','A classmate played it','Changed one thing after'],X:['Answer 1: variable or broadcast','Answer 2: how it ends','Answer 3: bug I fixed']}},
@@ -172,12 +182,13 @@ const SUBS={
      g2:['Quest 2-1: Ready for Danger','Quest 2-2: The Creeps','Quest 2-3: The Main Stage','Quest 2-4: The Heads-Up Display','Quest 2-5: Game On','The Road Ahead','Explain-It check','Checkpoint 2: The Second Trial'],
      g3:['Quest 2-1: The Creeps','Quest 2-2: The Spawn Path','Quest 2-3: Jump and Squash','Quest 2-4: The Hero Falls','Quest 2-5: Score and Retry','The Road Ahead','Explain-It check','Checkpoint 2: The Second Trial']},
    L3:['The Plan','Sketch the Screen','Scope Check','Write the Rules First','1. Playable core','2. One feature','3. Polish','4. Share','Explain-It check']}},
- '8th':{tracks:[],levels:[{key:'L1',label:'Level 1: Plan It',short:'L1',hint:'Clean HTML (Level 1)'},{key:'L2',label:'Level 2: Pages and Content',short:'L2',hint:'Content and menu (Level 2)'},{key:'L3',label:'Level 3: Theme',short:'L3',hint:'CSS theme (Level 3)'},{key:'L4',label:'Level 4: Layout & Polish',short:'L4',hint:''},{key:'B',label:'Bonus Level: Basic JavaScript (optional)',short:'Bonus',hint:'',optional:true}],
+ '8th':{tracks:[],levels:[{key:'L1',label:'Level 1: Plan It',short:'L1',hint:'Clean HTML (Level 1)'},{key:'L2',label:'Level 2: Pages and Content',short:'L2',hint:'Content and menu (Level 2)'},{key:'L3',label:'Level 3: Theme',short:'L3',hint:'CSS theme (Level 3)'},{key:'L4',label:'Level 4: Layout & Polish',short:'L4',hint:''},{key:'B',label:'Bonus Level: Basic JavaScript (optional)',short:'Bonus',hint:'',optional:true},{key:'C',label:'Cyber Missions',short:'Cyber',hint:'',note:'Each check means the flag is captured and the debrief is done.'}],
   subs:{L1:['Quest 1-1: Form Your Party','Quest 1-2: Build the Skeleton','Quest 1-3: Neat Code','Quest 1-4: Make Your Pages','Explain-It check','Checkpoint 1 passed'],
    L2:['Quest 2-1: Words That Matter','Quest 2-2: Make a List','Quest 2-3: The Menu','Quest 2-4: Picture Power','Click Check done','Explain-It check','Checkpoint 2: The HTML Gate'],
    L3:['Quest 3-1: The Style Scroll','Quest 3-2: Colors That Work','Quest 3-3: Fonts and Lists','Explain-It check','Checkpoint 3: Theme It'],
    L4:['Quest 4-1: Class and ID','Quest 4-2: The Box Model','Quest 4-3: Menu Bar','Quest 4-4: Final Polish','Explain-It check','Checkpoint 4: Polish It'],
-   B:['Quest B-1: Script File','Quest B-2: Variables','Quest B-3: Click Events','Quest B-4: Change the Page','Explain-It check','Bonus Checkpoint: Try It']}}
+   B:['Quest B-1: Script File','Quest B-2: Variables','Quest B-3: Click Events','Quest B-4: Change the Page','Explain-It check','Bonus Checkpoint: Try It'],
+   C:CYBER_MISSIONS}}
 };
 const gradeKey=nm=>{const g=String(nm||'').trim().slice(0,3);return SUBS[g]?g:null};
 function stdSubs(g){const d=SUBS[g];if(!d)return null;const subs=[];
@@ -190,8 +201,15 @@ function applyStdSubs(c,keepIds){const g=gradeKey(c.name),d=stdSubs(g);if(!d)ret
   d.subs.forEach(s=>{const o=keepIds&&old[s.grp+'|'+(s.trk||'')+'|'+s.label];if(o){s.id=o.id;s.points=o.points||0}});
   c.levels=d.levels;c.tracks=d.tracks;c.subs=d.subs;return true}
 function isStdTemplate(c){const t=stdTpl(c.name);if(!t)return false;const a=c.template.map(i=>i.label).sort().join('|'),b=t.map(i=>i.label).sort().join('|');return a===b}
-function migrate(){S.classes.forEach(c=>{if(c.subsVer)return;c.subs=c.subs||[];c.levels=c.levels||[];c.tracks=c.tracks||[];
-  if(isStdTemplate(c)&&!c.subs.length)applyStdSubs(c,false);c.subsVer=1})}
+function addMissingStdSubs(c){const g=gradeKey(c.name),d=stdSubs(g);if(!d||!isStdTemplate(c))return;
+  const haveLv=new Set((c.levels||[]).map(l=>l.key));
+  d.levels.forEach(l=>{if(!haveLv.has(l.key))c.levels.push(JSON.parse(JSON.stringify(l)))});
+  const have=new Set((c.subs||[]).map(s=>s.grp+'|'+(s.trk||'')+'|'+s.label));
+  d.subs.forEach(s=>{if(!have.has(s.grp+'|'+(s.trk||'')+'|'+s.label))c.subs.push(s)})}
+function migrate(){S.classes.forEach(c=>{c.subs=c.subs||[];c.levels=c.levels||[];c.tracks=c.tracks||[];
+  if(!c.subsVer&&isStdTemplate(c)&&!c.subs.length)applyStdSubs(c,false);
+  if((c.subsVer||0)<2&&isStdTemplate(c))addMissingStdSubs(c);
+  c.subsVer=2})}
 
 /* ---------- progress math ---------- */
 const lvOf=(c,k)=>(c.levels||[]).find(l=>l.key===k);
@@ -199,7 +217,7 @@ function lvItems(c,st,k){return(c.subs||[]).filter(s=>s.grp===k&&(!s.trk||s.trk=
 function needsTrack(c,st){return !!(c.tracks&&c.tracks.length&&!(st&&st.track))}
 function progress(c,st){
   const lv=(c.levels||[]).map(l=>{const its=lvItems(c,st,l.key),done=its.filter(i=>eff(st,i,null)>0).length;
-    return{key:l.key,label:l.label,short:l.short||l.key,optional:!!l.optional,hint:l.hint||'',done,total:its.length,pct:its.length?Math.round(done/its.length*100):null,items:its}});
+    return{key:l.key,label:l.label,short:l.short||l.key,optional:!!l.optional,hint:l.hint||'',note:l.note||'',done,total:its.length,pct:its.length?Math.round(done/its.length*100):null,items:its}});
   let cur=lv.find(l=>!l.optional&&l.total&&l.done<l.total)||lv.find(l=>l.total&&l.done<l.total)||null;
   const next=cur?cur.items.find(i=>!(eff(st,i,null)>0)):null;
   return{levels:lv,cur,next,allDone:!cur&&lv.some(l=>l.total),pickTrack:needsTrack(c,st)}}
@@ -211,7 +229,7 @@ function progText(p){return p.levels.filter(l=>l.total).map(l=>l.short+' '+l.don
 function curText(p){return p.pickTrack?'Pick a track':p.cur?p.cur.label:p.allDone?'All done':'—'}
 function load(){try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){S=null}
   if(!S||!Array.isArray(S.classes)||!S.classes.length)S=defaults();
-  S.undo=S.undo||[];S.ui=S.ui||{view:'class'};S.version=3;if(S.settings.stuckDays==null)S.settings.stuckDays=2;migrate();S.sync=Object.assign({on:false,url:'',key:'',outbox:[],last:null,err:null},S.sync||{});
+  S.undo=S.undo||[];S.ui=S.ui||{view:'class'};S.version=4;if(S.settings.stuckDays==null)S.settings.stuckDays=2;migrate();S.sync=Object.assign({on:false,url:'',key:'',outbox:[],last:null,err:null},S.sync||{});
   if(!S.classes.find(c=>c.id===S.ui.classId))S.ui.classId=S.classes[0].id;}
 function store(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){alert('Could not save on this iPad (storage full or blocked). Export a backup now.')}}
 function save(){store();if(S.sync&&S.sync.on)scheduleSync()}
@@ -353,7 +371,7 @@ function progCard(c,st,n){
   if(!pg.pickTrack)h+=`<p class="next" style="margin:0 0 6px"><span class="cur">${esc(curText(pg))}</span>${pg.next?' · Next: '+esc(pg.next.label):''}</p>`;
   pg.levels.forEach(l=>{if(!l.total)return;const key=c.id+'|'+n+'|'+l.key,open=openLv[key]!=null?openLv[key]:(pg.cur&&pg.cur.key===l.key);
     h+=`<details class="lv" data-lv="${esc(key)}"${open?' open':''}><summary>${esc(l.label)} <span class="lvcount">${l.done}/${l.total}${l.done===l.total?' ✓':''}</span></summary>
-    ${l.hint?`<p class="hint">Grades: ${esc(l.hint)}</p>`:''}<div class="subs">${l.items.map(i=>{const v=eff(st,i,null)>0;
+    ${l.hint?`<p class="hint">Grades: ${esc(l.hint)}</p>`:''}${l.note?`<p class="hint">${esc(l.note)}</p>`:''}<div class="subs">${l.items.map(i=>{const v=eff(st,i,null)>0;
       return `<button class="sub" aria-pressed="${v}" data-act="mark" data-n="${n}" data-item="${i.id}" data-v="1"><span class="bx" aria-hidden="true">${v?'✓':'☐'}</span>${esc(i.label)}${+i.points>0?' <small>('+i.points+' pts)</small>':''}</button>`}).join('')}</div></details>`});
   return h+`<p class="hint" style="margin-top:8px">Each check counts as a new check for everyone at this station.</p></div>`;
 }

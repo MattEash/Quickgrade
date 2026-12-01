@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>OPERATION: ZERO DAY</title>
+<style>
+:root{--g:#39ff7a;--d:#9be8b4;--bg:#000;--p:#04140a;--a:#ffd24a;--r:#ff8a8a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--g);font:18px/1.5 "DejaVu Sans Mono","Liberation Mono",Consolas,monospace}
+#app{max-width:980px;margin:0 auto;padding:16px}
+h1,h2,h3{margin:.3em 0;letter-spacing:1px}
+h1{font-size:30px}h2{font-size:24px}h3{font-size:19px;color:var(--a)}
+.box{border:2px solid var(--g);background:var(--p);padding:12px 16px;margin:12px 0;border-radius:4px}
+.dim{color:var(--d)}.warn{color:var(--a)}.bad{color:var(--r)}.ok{color:var(--g);font-weight:bold}
+button,input,select{font:inherit;color:#c9ffd8;background:#06240f;border:2px solid var(--g);border-radius:4px;padding:8px 14px;margin:4px 4px 4px 0}
+button{cursor:pointer;min-height:44px}
+button:hover:not(:disabled){background:var(--g);color:#000}
+button:disabled{opacity:.55;cursor:default}
+input[type=text],input:not([type]){min-width:240px}
+input[type=checkbox]{width:26px;height:26px;vertical-align:middle;min-width:0;accent-color:#39ff7a}
+:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px}
+.card{border:2px solid var(--g);background:var(--p);padding:12px;border-radius:4px}
+.card.done{border-color:var(--a)}
+.sr{position:absolute;left:-9999px}
+.mono{font-family:inherit;white-space:pre-wrap;word-break:break-word}
+#term{height:300px;overflow:auto;background:#000;border:2px solid var(--g);padding:10px;white-space:pre-wrap;word-break:break-word}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+table{border-collapse:collapse;width:100%}
+th,td{border:1px solid var(--g);padding:8px;text-align:left;vertical-align:top}
+.rep td,.rep th{font-size:22px}
+.mail{cursor:pointer;display:block;width:100%;text-align:left;margin:4px 0}
+.bar{height:18px;border:2px solid var(--g);background:#000}.bar>i{display:block;height:100%;background:var(--g)}
+iframe{width:100%;height:240px;border:2px solid var(--d);background:#fff}
+pre.src{max-height:300px;overflow:auto;background:#000;border:2px solid var(--d);padding:10px;white-space:pre-wrap;word-break:break-word;font:inherit}
+.big{font-size:56px;text-align:center;letter-spacing:6px;margin:6px 0}
+@media print{body{background:#fff;color:#000}.box,.card{border-color:#000;background:#fff}.noprint{display:none}.dim,.ok,.warn,.bad{color:#000}th,td{border-color:#000}}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
+</style></head><body>
+<a class="sr" href="#app">Skip to content</a>
+<div id="app" aria-live="polite"></div>
+
+<!-- Fake page for Mission 1. Players can view the real source of THIS file with Ctrl+U too. -->
+<template id="fakepage"><!DOCTYPE html>
+<html lang="en"><head><title>Sunnyvale Robotics Club</title>
+<style>body{font-family:sans-serif;background:#eef;color:#123;padding:14px}h1{color:#225}.btn{background:#225;color:#fff;padding:6px 12px}</style></head>
+<body>
+<h1>Sunnyvale Robotics Club</h1>
+<p>Welcome, builders! Meetings are in the lab. Bring snacks and ideas.</p>
+<img alt="Club logo. Secret agents: stop staring at the picture. The good stuff is in the CODE, not on the screen." src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='90' height='60'%3E%3Crect width='90' height='60' fill='%23225'/%3E%3Ctext x='10' y='38' fill='white' font-size='22'%3ERBT%3C/text%3E%3C/svg%3E">
+<p><span class="btn">Join the Club</span></p>
+<div style="display:none">Hidden note for the webmaster: the backup password is NOT here. Keep looking.</div>
+<!-- TODO webmaster: delete this comment before the site goes live!
+     Secret admin note: FLAG{SEE_THE_SOURCE}
+-->
+</body></html></template>
+
+<script>
+"use strict";
+const cyrb53=(str,seed=0)=>{let h1=0xdeadbeef^seed,h2=0x41c6ce57^seed;for(let i=0,ch;i<str.length;i++){ch=str.charCodeAt(i);h1=Math.imul(h1^ch,2654435761);h2=Math.imul(h2^ch,1597334677);}h1=Math.imul(h1^(h1>>>16),2246822507);h1^=Math.imul(h2^(h2>>>13),3266489909);h2=Math.imul(h2^(h2>>>16),2246822507);h2^=Math.imul(h1^(h1>>>13),3266489909);return 4294967296*(2097151&h2)+(h1>>>0);};
+const hx=s=>cyrb53(s).toString(16).padStart(14,'0');
+const flagHash=s=>hx(String(s).trim().toUpperCase());
+const RESET_HASH='0c5d66ee5dd92e';
+const KEY='ozd_v1';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+/* ---------- state ---------- */
+let S=load();
+function load(){try{const x=JSON.parse(localStorage.getItem(KEY));if(x&&x.m)return x}catch(e){}return {codename:'',oath:false,m:{}}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function ms(id){if(!S.m[id])S.m[id]={flag:false,hints:0,q:[null,null]};return S.m[id]}
+function pts(id){const m=ms(id);if(!m.flag)return 0;const c=m.q.filter(v=>v===true).length;return Math.max(0,70+15*c-10*m.hints)}
+function complete(id){const m=ms(id);return m.flag&&m.q[0]!==null&&m.q[1]!==null}
+
+/* ---------- typed text (skippable) ---------- */
+let skipFlag=false;
+['keydown','pointerdown'].forEach(e=>document.addEventListener(e,()=>{skipFlag=true},true));
+function typeInto(el,text,speed){
+  el.innerHTML='';const full=document.createElement('span');full.className='sr';full.textContent=text;
+  const vis=document.createElement('span');vis.setAttribute('aria-hidden','true');el.append(full,vis);
+  const reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches;
+  if(reduce||window.__noType){vis.textContent=text;return Promise.resolve()}
+  skipFlag=false;let i=0;
+  return new Promise(res=>{(function step(){
+    if(!el.isConnected){return res()}
+    if(skipFlag){vis.textContent=text;return res()}
+    i+=2;vis.textContent=text.slice(0,i);
+    if(i>=text.length){vis.textContent=text;return res()}
+    setTimeout(step,speed||12);})()});
+}
+
+/* ---------- ranks ---------- */
+function ranks(){
+  const done=M.filter(m=>complete(m.id)).length,all=done===M.length;
+  return [
+   {n:'Recruit',ok:!!S.codename},
+   {n:'Codebreaker',ok:ms('m2').flag},
+   {n:'Phish Hunter',ok:ms('m4').flag},
+   {n:'Field Agent',ok:done>=3},
+   {n:'Special Agent',ok:done>=5},
+   {n:'Chief Agent',ok:all&&overall()>=80}];
+}
+function overall(){return Math.round(M.reduce((a,m)=>a+pts(m.id),0)/M.length)}
+function curRank(){const r=ranks().filter(x=>x.ok);return r.length?r[r.length-1].n:'Unranked'}
+
+/* ---------- missions ---------- */
+const WORDS=['password','123456','qwerty','letmein','sunshine','dragon','soccer','monkey','pizza','welcome','football','shadow'];
+const USERS=[
+ {u:'agent_fox',p:'sunshine',h:'17b50029d61e80'},
+ {u:'pixel_pat',p:'pizza',h:'0af85abaa3ea0d'},
+ {u:'gamer_x',p:'letmein',h:'1763402ce7b7c8'},
+ {u:'vault_admin',p:null,h:'148ccd321e4d98'}];
+const MAILS=[
+ {f:'School IT Helpdesk <it-help@sunnyvale-school-support.example>',s:'URGENT!!! Account DELETED in 1 hour',b:'Your account will be deleted! Click http://login-verify.example/secure and type your password NOW to keep it.',phish:true,why:'Panic + a link + asks for your password. Real IT never asks for it by email.'},
+ {f:'Coach <coach@lakeview-ms.example>',s:'Practice moves to the gym',b:'Hi team, practice is in the gym today. Bring water. See you there!',phish:false},
+ {f:'Prize Team <winner@mega-gift-card.example>',s:'You WON a $500 gift card!!',b:'Congrats!!! Download prize-claim.exe to get your gift card. Hurry, only 1 left!',phish:true,why:'Too-good-to-be-true prize + a file to download. Never open surprise files.'},
+ {f:'Town Library <books@riverton-library.example>',s:'Your book is ready for pickup',b:'The book you reserved is at the front desk. No reply needed.',phish:false},
+ {f:'Game Club Mentor <mentor@gameclub.example>',s:'Ideas for your next level?',b:'Loved your last demo! Bring some new level ideas to club. No rush.',phish:false},
+ {f:'Photo Share <noreply@photo-share.example>',s:'Your project photos are ready',b:'The photos from the science fair are saved in your own account. Open the app yourself to see them.',phish:false}];
+const FS={home:{agent:{'readme.txt':'Welcome, agent.\nThis server belongs to Fakecorp (a pretend company).\nSomeone hid the secret. Check the logs in /var/log.\nTip: ls -a shows hidden files.','notes.txt':'Reminder: change the default passwords.\nDo not leave secrets lying around.',docs:{'todo.txt':'1. Update the server\n2. Delete old backups\n3. Hide the vault better'},'.vault':{'flag.txt':'FLAG{eA==}'.replace(/eA==/,'HIDDEN_IN_PLAIN_SIGHT'),'.note':'Nice find! Hidden files are not secret, just not listed.'}}},var:{log:{'server.log':'01:02 INFO  server started\n01:15 INFO  user agent logged in\n02:40 WARN  secrets moved into hidden folder .vault in home\n03:05 INFO  backup done'}},etc:{motd:'ZERO DAY LAB SERVER - authorized agents only'}};
+const M=[
+{id:'m1',tag:'RECON',title:'Hidden in the Source',
+ brief:'Mission: A club website leaked a secret by mistake. Find it so we can fix it. Web pages are made of code. Look at the code, not just the page.',
+ hints:['Look at the code behind the page.','Tap VIEW SOURCE. Look for text that starts with <!--','The flag is inside that comment.'],
+ flag:'0ac26639265d4f',
+ intel:'Anyone can read the code of a page (Ctrl+U). Never put secrets in it. Defender tip: check your code before you share it.',
+ q:[{t:'Where did the flag hide?',o:['In a comment in the page code','In a locked safe','In the browser history'],a:0,e:'Comments sit in the code. The browser hides them but still sends them.'},
+    {t:'What should developers NEVER leave in page code?',o:['Titles','Secrets and passwords','Colors'],a:1,e:'Anyone can view source. Keep secrets on the server, not in the page.'}],
+ ws(el){
+  const html=document.getElementById('fakepage').innerHTML;
+  el.innerHTML='<div class="row noprint"><button id="vs">VIEW SOURCE (like Ctrl+U)</button><button id="vp" disabled>VIEW PAGE</button></div><iframe id="fr" title="Fake robotics club page" sandbox></iframe><pre class="src" id="src" tabindex="0" style="display:none"></pre><p class="dim">Tip: press Ctrl+U to view source on any page.</p>';
+  $('fr').srcdoc=html;$('src').textContent=html;
+  $('vs').onclick=()=>{$('fr').style.display='none';$('src').style.display='block';$('vs').disabled=true;$('vp').disabled=false};
+  $('vp').onclick=()=>{$('fr').style.display='block';$('src').style.display='none';$('vs').disabled=false;$('vp').disabled=true};
+ }},
+{id:'m2',tag:'CRYPTO',title:'Codebreaker',
+ brief:'Mission: Read a scrambled note. A Caesar cipher moves every letter the same number of steps. Turn the dial until it makes sense.',
+ hints:['Try the dial. One setting reads like English.','Look for short words like THE or IS.','The shift is between 5 and 9.'],
+ flag:'14646800eee41a',
+ intel:'A Caesar cipher is very old and easy to crack: only 25 shifts. Real encryption has far too many keys to try. Defender tip: use real encryption, not tricks.',
+ q:[{t:'Why is a Caesar cipher weak?',o:['Only 25 shifts to try','It needs a computer','It uses numbers'],a:0,e:'Trying all 25 shifts takes seconds.'},
+    {t:'What is the cipher key in this game?',o:['The shift number','The message length','The first letter'],a:0,e:'The shift is the secret key. Anyone who learns it can decode.'}],
+ ws(el){
+  const CT='HNLUA FVB JYHJRLK AOL JVKL AOL MSHN PZ MSHN{YVTHU_ZLJYLA}';let k=0;
+  el.innerHTML='<p class="dim">SCRAMBLED:</p><div class="mono box" id="ct"></div><div class="row noprint"><button id="dn" aria-label="Shift down">&minus;</button><span class="big" id="kv" style="margin:0 12px">0</span><button id="up" aria-label="Shift up">+</button><label>Dial <input type="range" id="rg" min="0" max="25" value="0" style="min-width:200px;padding:0"></label></div><p class="dim">DECODED WITH THIS SHIFT:</p><div class="mono box" id="pt" aria-live="polite"></div>';
+  const dec=(t,s)=>t.replace(/[A-Z]/g,c=>String.fromCharCode((c.charCodeAt(0)-65-s+26)%26+65));
+  const upd=()=>{k=((k%26)+26)%26;$('kv').textContent=k;$('rg').value=k;$('pt').textContent=dec(CT,k)};
+  $('ct').textContent=CT;$('dn').onclick=()=>{k--;upd()};$('up').onclick=()=>{k++;upd()};$('rg').oninput=e=>{k=+e.target.value;upd()};upd();
+ }},
+{id:'m3',tag:'PASSWORDS',title:'Password Defender',
+ brief:'Mission: You are the security checker for a pretend company. Passwords are saved as hashes (scrambled codes). Use the audit tool to find the 3 weak passwords. Then you can warn the users.',
+ hints:['Press TEST on each user. The tool tries common words.','One user is safe. Look at why: it is long.','Test agent_fox, pixel_pat, and gamer_x. The flag shows after all 3.'],
+ flag:'1e20ead018292a',
+ intel:'Short, common passwords are risky. They are easy to guess. A long passphrase of random words is strong. Use a different one for each account. Never share passwords.',
+ q:[{t:'Which password is strongest?',o:['pizza123','purple-tacos-dance-on-mars','qwerty'],a:1,e:'Long and random-word passphrases are the hardest to guess.'},
+    {t:'What is a hash?',o:['A one-way scrambled fingerprint','A secret message you can undo','A kind of virus'],a:0,e:'A hash cannot be turned back, but attackers can guess and compare.'}],
+ ws(el){
+  const got={};
+  el.innerHTML='<div class="box"><b>COMMON WORDS LIST</b> ('+WORDS.length+' words)<div class="dim mono">'+esc(WORDS.join('  '))+'</div></div><table><tr><th>User</th><th>Hash</th><th>Action</th><th>Result</th></tr>'+USERS.map((u,i)=>'<tr><td>'+u.u+'</td><td class="mono">'+u.h+'</td><td><button data-i="'+i+'">TEST</button></td><td id="r'+i+'" class="dim">-</td></tr>').join('')+'</table><div class="box"><b>Hash lab:</b> type anything to see its hash.<br><input id="hin" aria-label="Text to hash" placeholder="try: sunshine"> <span id="hout" class="mono dim"></span></div><div id="m3msg" class="ok"></div>';
+  $('hin').oninput=e=>{$('hout').textContent=e.target.value?hx(e.target.value):''};
+  el.querySelectorAll('button[data-i]').forEach(b=>b.onclick=async()=>{
+    const i=+b.dataset.i,u=USERS[i],r=$('r'+i);b.disabled=true;let hit=null;
+    for(const w of WORDS){r.textContent='trying '+w+'...';if(hx(w)===u.h){hit=w;break}
+      if(!window.__noType)await new Promise(z=>setTimeout(z,120))}
+    if(hit){r.textContent='WEAK! Password is: '+hit;r.className='ok';got[i]=1}
+    else{r.textContent='SAFE. Not a common word. Long wins!';r.className='warn'}
+    if(got[0]&&got[1]&&got[2])$('m3msg').textContent='ALL 3 WEAK PASSWORDS FOUND. Tell those users to change them! FLAG: FLAG{LONG_PASSPHRASES_WIN}';
+  });
+ }},
+{id:'m4',tag:'SOCIAL ENGINEERING',title:'Phish Hunter',
+ brief:'Mission: Six messages are in the inbox. Two are phishing (tricks). Open each one. Report the phish. Find both for the flag. All names are made up.',
+ hints:['Phish use panic, prizes, or ask for passwords.','Check the sender and any links.','One is about an account. One is about a prize.'],
+ flag:'164569c02b3395',
+ intel:'Phishing tries to trick you. Red flags: panic, prizes, odd senders, surprise files. Defender tip: stop and ask a trusted adult.',
+ q:[{t:'Which is a phishing red flag?',o:['"Act NOW or lose your account!"','A message from a teammate you expected','A calm reminder with no links'],a:0,e:'Fake urgency is a classic phishing trick.'},
+    {t:'You get a surprise file to download. What do you do?',o:['Open it to see','Do not open it, ask an adult','Forward it to friends'],a:1,e:'Surprise files can hide malware. Ask first.'}],
+ ws(el){
+  const found=new Set();let sel=0;
+  el.innerHTML='<div class="grid"><div id="inbox" role="list"></div><div class="box" id="mail"></div></div><div id="m4msg"></div>';
+  const draw=()=>{
+    $('inbox').innerHTML=MAILS.map((m,i)=>'<button class="mail" data-i="'+i+'" role="listitem">'+(found.has(i)?'[REPORTED] ':'')+esc(m.s)+'<br><span class="dim">'+esc(m.f.split('<')[0])+'</span></button>').join('');
+    const m=MAILS[sel];
+    $('mail').innerHTML='<b>From:</b> '+esc(m.f)+'<br><b>Subject:</b> '+esc(m.s)+'<hr><div>'+esc(m.b)+'</div><div class="noprint"><button id="rp">REPORT PHISH</button><button id="sf">LOOKS SAFE</button></div><div id="fb" class="warn"></div>';
+    $('inbox').querySelectorAll('button').forEach(b=>b.onclick=()=>{sel=+b.dataset.i;draw()});
+    $('rp').onclick=()=>{if(m.phish){found.add(sel);$('fb').className='ok';$('fb').textContent='PHISH CONFIRMED. '+m.why;draw2()}else{$('fb').className='warn';$('fb').textContent='This one looks real. No red flags. Keep hunting.'}};
+    $('sf').onclick=()=>{$('fb').className=m.phish?'bad':'ok';$('fb').textContent=m.phish?'Careful! Look again for red flags.':'Good call. This one is safe.'};
+  };
+  const draw2=()=>{const fb=$('fb').textContent;draw();$('fb').className='ok';$('fb').textContent=fb;
+    if(found.size===2)$('m4msg').innerHTML='<p class="ok">BOTH PHISH FOUND. FLAG: FLAG{THINK_BEFORE_YOU_CLICK}</p>'};
+  draw();
+ }},
+{id:'m5',tag:'LINUX',title:'Terminal Detective',
+ brief:'Mission: Explore a pretend server. Find the hidden flag. Type help to start.',
+ hints:['Type ls to see files. Type ls -a to see hidden files too.','Read a file with cat. Try: cat readme.txt','Try: cd .vault then cat flag.txt'],
+ flag:'0ca6e16dc0174e',
+ intel:'Hidden files start with a dot. They are not really secret. Defender tip: protect files with permissions, not hiding. Logs help you see what happened.',
+ q:[{t:'What does ls -a show?',o:['Only folders','Hidden files too','Deleted files'],a:1,e:'-a means all, including dotfiles.'},
+    {t:'Is a hidden (dot) file safe for secrets?',o:['Yes, nobody can see it','No, anyone can list it with ls -a','Only on Mondays'],a:1,e:'Hidden just means not listed by default. Protect with permissions.'}],
+ ws(el){
+  let cwd=['home','agent'];
+  el.innerHTML='<div id="term" tabindex="0" role="log" aria-live="polite"></div><div class="row"><label for="cmd" class="sr">Terminal command</label><span id="ps1"></span><input id="cmd" autocomplete="off" autocapitalize="off" spellcheck="false" style="flex:1;min-width:160px"></div><p class="dim">Commands: help ls cd cat pwd grep clear</p>';
+  const T=$('term'),out=s=>{T.textContent+=s+'\n';T.scrollTop=T.scrollHeight};
+  const path=()=>'/'+cwd.join('/');
+  const prompt=()=>{$('ps1').textContent='agent@fakecorp:'+(path()==='/home/agent'?'~':path())+'$'};
+  const resolve=p=>{let parts=p.startsWith('/')?[]:cwd.slice();if(p==='~'||p.startsWith('~/')){parts=['home','agent'];p=p.slice(1)}
+    for(const s of p.split('/')){if(!s||s==='.')continue;if(s==='..')parts.pop();else parts.push(s)}
+    let n=FS;for(const s of parts){if(n&&typeof n==='object'&&s in n)n=n[s];else return null}return {parts,node:n}};
+  const hist=[];let hi=0;
+  const run=line=>{
+    out(($('ps1').textContent)+' '+line);const a=line.trim().split(/\s+/).filter(Boolean);if(!a.length)return;const c=a[0];
+    if(c==='help')out('help  ls [-a] [dir]  cd dir  cat file  pwd  grep word file  whoami  clear');
+    else if(c==='pwd')out(path());
+    else if(c==='whoami')out('agent (authorized visitor)');
+    else if(c==='clear')T.textContent='';
+    else if(c==='ls'){const all=a.includes('-a'),t=a.slice(1).find(x=>!x.startsWith('-'));const r=t?resolve(t):resolve('.');
+      if(!r)out('ls: cannot access: no such file or directory');else if(typeof r.node==='string')out(t);else{
+        let names=Object.keys(r.node).filter(n=>all||!n.startsWith('.'));if(all)names=['.','..'].concat(names);
+        out(names.map(n=>(r.node[n]&&typeof r.node[n]==='object')||n==='.'||n==='..'?n+'/':n).join('  ')||'(empty)')}}
+    else if(c==='cd'){const r=resolve(a[1]||'~');if(!r)out('cd: no such directory');else if(typeof r.node==='string')out('cd: not a directory');else{cwd=r.parts;prompt()}}
+    else if(c==='cat'){if(!a[1])out('cat: give a file name');else{const r=resolve(a[1]);if(!r)out('cat: no such file');else if(typeof r.node!=='string')out('cat: that is a directory');else out(r.node)}}
+    else if(c==='grep'){if(a.length<3)out('usage: grep word file');else{const r=resolve(a[2]);if(!r||typeof r.node!=='string')out('grep: cannot read file');else{const l=r.node.split('\n').filter(x=>x.toLowerCase().includes(a[1].toLowerCase()));out(l.length?l.join('\n'):'(no matches)')}}}
+    else out(c+': command not found. Type help.');
+  };
+  $('cmd').onkeydown=e=>{
+    if(e.key==='Enter'){const v=e.target.value;if(v.trim())hist.push(v);hi=hist.length;e.target.value='';run(v)}
+    else if(e.key==='ArrowUp'){if(hi>0){hi--;e.target.value=hist[hi]}e.preventDefault()}
+    else if(e.key==='ArrowDown'){if(hi<hist.length-1){hi++;e.target.value=hist[hi]}else{hi=hist.length;e.target.value=''}e.preventDefault()}};
+  T.onclick=()=>$('cmd').focus();prompt();out('FAKECORP LAB SERVER (pretend). Type help.');
+ }},
+{id:'m6',tag:'ENCODING (BONUS)',title:'Decode the Signal',
+ brief:'Bonus: A message looks like random letters. It is Base64. Decode it with the tool.',
+ hints:['Base64 often ends with =','Paste it in the box. Press DECODE.','The decoded text is the flag.'],
+ flag:'0c46a0382ebf9d',
+ intel:'Base64 is encoding, NOT secret code. Anyone can decode it. Defender tip: never use it to hide passwords.',
+ q:[{t:'Is Base64 encryption?',o:['Yes, it is unbreakable','No, anyone can decode it','Only for emails'],a:1,e:'Encoding is reversible with no key.'},
+    {t:'Which is safe for hiding a password?',o:['Base64','Strong encryption and a good password manager','Reversing the letters'],a:1,e:'Encoding is not protection.'}],
+ ws(el){
+  const MSG='RkxBR3tCQVNFNjRfSVNfTk9UX1NFQ1JFVH0=';
+  el.innerHTML='<p class="dim">FOUND:</p><div class="mono box" id="b64">'+MSG+'</div><input id="din" aria-label="Text to decode" placeholder="paste message here"><button id="dec">DECODE</button><button id="enc">ENCODE</button><div class="mono box" id="dout" aria-live="polite">(output)</div>';
+  $('dec').onclick=()=>{try{$('dout').textContent=atob($('din').value.trim())}catch(e){$('dout').textContent='Not valid Base64. Check for missing characters.'}};
+  $('enc').onclick=()=>{try{$('dout').textContent=btoa($('din').value)}catch(e){$('dout').textContent='Plain letters only please.'}};
+ }}];
+
+/* ---------- views ---------- */
+const app=$('app');let view={n:(S.codename&&S.oath)?'hub':'start'};
+function go(n,id){view={n,id};render();window.scrollTo(0,0)}
+function render(){({start:vStart,hub:vHub,mission:vMission,report:vReport})[S.codename&&S.oath||view.n==='start'?view.n:'start']()}
+function topbar(){return '<div class="row noprint" style="justify-content:space-between"><b>AGENT: '+esc(S.codename)+'</b><span>RANK: <span class="warn">'+curRank()+'</span> | SCORE: '+overall()+'%</span></div>'}
+function vStart(){
+  app.innerHTML='<h1>&gt; OPERATION: ZERO DAY_</h1><div class="box"><div id="boot" class="mono"></div></div><div class="box"><label for="cn"><b>Pick your agent codename</b> (no real names!)</label><br><input id="cn" maxlength="20" autocomplete="off" placeholder="e.g. ShadowFox" value="'+esc(S.codename)+'"><br><br><label><input type="checkbox" id="oath"> <b>AGENT OATH:</b> I only hack things made for us to hack. Never real accounts, websites, or school systems.</label><br><br><button id="go">START MISSION BOARD</button><div id="err" class="bad"></div></div>';
+  typeInto($('boot'),'> Connecting to ZERO DAY network...\n> Identity: UNKNOWN\n> Welcome, recruit. Ethical hackers protect people. Now you are one.\n> Tap or press a key to skip this text.',14);
+  $('go').onclick=()=>{const n=$('cn').value.replace(/[^A-Za-z0-9 _-]/g,'').trim();
+    if(!n){$('err').textContent='Enter a codename (letters and numbers).';return}
+    if(!$('oath').checked){$('err').textContent='Check the oath box to continue.';return}
+    S.codename=n;S.oath=true;save();go('hub')};
+}
+function vHub(){
+  app.innerHTML=topbar()+'<h1>&gt; MISSION BOARD</h1><div class="box"><b>RANKS:</b> '+ranks().map(r=>'<span class="'+(r.ok?'ok':'dim')+'">'+(r.ok?'[x] ':'[ ] ')+r.n+'</span>').join(' &nbsp; ')+'</div><div class="grid">'+M.map((m,i)=>{const d=complete(m.id),s=ms(m.id);
+    return '<div class="card '+(d?'done':'')+'"><h3>'+(i+1)+'. '+esc(m.title)+'</h3><div class="dim">'+m.tag+'</div><p>'+(d?'<span class="ok">COMPLETE</span> '+pts(m.id)+'/100':s.flag?'Flag captured. Finish debrief.':'Not started')+'</p><button data-id="'+m.id+'">'+(d?'REVIEW':'OPEN')+'</button></div>'}).join('')+'</div><p class="noprint"><button id="rep">TEACHER REPORT</button></p>';
+  app.querySelectorAll('button[data-id]').forEach(b=>b.onclick=()=>go('mission',b.dataset.id));
+  $('rep').onclick=()=>go('report');
+}
+function vMission(){
+  const m=M.find(x=>x.id===view.id),i=M.indexOf(m);
+  app.innerHTML=topbar()+'<div class="row noprint"><button id="back">&larr; MISSION BOARD</button></div><h2>MISSION '+(i+1)+': '+esc(m.title)+'</h2><div class="dim">'+m.tag+'</div><div class="box"><div id="brief" class="mono"></div></div><div class="box" id="ws"></div><div class="box"><div class="row"><button id="hint">USE HINT (-10 pts)</button><span id="hl" class="dim"></span></div><div id="hints" class="warn"></div></div><div class="box"><label for="fl"><b>CAPTURE THE FLAG:</b> type it here</label><br><div class="row"><input id="fl" placeholder="FLAG{...}" autocomplete="off" autocapitalize="characters" spellcheck="false"><button id="sub">SUBMIT FLAG</button></div><div id="fm" role="status"></div></div><div id="after"></div><div id="sc" class="box"></div>';
+  $('back').onclick=()=>go('hub');
+  typeInto($('brief'),m.brief,10);
+  m.ws($('ws'));
+  const s=ms(m.id);
+  const hintUI=()=>{$('hints').innerHTML=m.hints.slice(0,s.hints).map((h,k)=>'<div>HINT '+(k+1)+': '+esc(h)+'</div>').join('');$('hl').textContent='Hints used: '+s.hints+'/2';$('hint').disabled=s.hints>=2||s.flag;
+    $('sc').innerHTML='MISSION SCORE: <b>'+pts(m.id)+'</b> / 100 &nbsp; (flag 70 + debrief 30 - hints)'};
+  $('hint').onclick=()=>{if(s.hints<2){s.hints++;save();hintUI()}};
+  const after=()=>{
+    const a=$('after');if(!s.flag){a.innerHTML='';return}
+    a.innerHTML='<div class="box"><h3>INTEL</h3><p>'+esc(m.intel)+'</p></div><div class="box"><h3>DEBRIEF (15 pts each)</h3>'+m.q.map((q,k)=>'<fieldset style="border:1px solid #39ff7a;margin:8px 0"><legend>Q'+(k+1)+'. '+esc(q.t)+'</legend>'+q.o.map((o,j)=>'<div><button data-q="'+k+'" data-o="'+j+'" '+(s.q[k]!==null?'disabled':'')+'>'+'ABC'[j]+') '+esc(o)+'</button></div>').join('')+'<div id="qf'+k+'"></div></fieldset>').join('')+'</div>';
+    a.querySelectorAll('button[data-q]').forEach(b=>b.onclick=()=>{const k=+b.dataset.q,j=+b.dataset.o;if(s.q[k]!==null)return;s.q[k]=(j===m.q[k].a);save();after();hintUI()});
+    m.q.forEach((q,k)=>{if(s.q[k]!==null){const f=$('qf'+k);f.className=s.q[k]?'ok':'warn';f.textContent=(s.q[k]?'CORRECT! +15. ':'Not quite. ')+q.e}});
+    if(complete(m.id))a.innerHTML+='<div class="box"><b class="ok">MISSION COMPLETE: '+pts(m.id)+'/100</b></div>';
+  };
+  $('sub').onclick=()=>{const v=$('fl').value;if(!v.trim())return;
+    if(flagHash(v)===m.flag){if(!s.flag){s.flag=true;save()}$('fm').className='ok';$('fm').textContent='FLAG ACCEPTED! +70. Read the Intel below.';hintUI();after()}
+    else{$('fm').className='bad';$('fm').textContent='Not the flag. Check the format FLAG{...} and try again. No penalty!'}};
+  $('fl').onkeydown=e=>{if(e.key==='Enter')$('sub').click()};
+  if(s.flag){$('fm').className='ok';$('fm').textContent='Flag already captured.'}
+  hintUI();after();
+}
+function vReport(){
+  app.innerHTML='<div class="rep"><h1>TEACHER REPORT</h1><p><b>Agent:</b> '+esc(S.codename)+' &nbsp; <b>Rank:</b> '+curRank()+'</p><table><tr><th>Mission</th><th>Status</th><th>Points</th><th>Hints</th></tr>'+M.map((m,i)=>{const s=ms(m.id);return '<tr><td>'+(i+1)+'. '+esc(m.title)+'</td><td>'+(complete(m.id)?'Complete':s.flag?'Flag only':'Not done')+'</td><td>'+pts(m.id)+'/100</td><td>'+s.hints+'</td></tr>'}).join('')+'</table><p><b>OVERALL: '+overall()+'%</b> (average of all '+M.length+' missions; Mission 6 is a bonus; it counts in the average)</p></div><div class="noprint"><button id="b">&larr; BACK</button><button id="pr">PRINT</button><h3>Teacher reset</h3><label for="rc">Reset code</label> <input id="rc" type="password" autocomplete="off"><button id="rs">RESET ALL PROGRESS</button><div id="rm" class="bad"></div></div>';
+  $('b').onclick=()=>go('hub');$('pr').onclick=()=>window.print();
+  $('rs').onclick=()=>{if(hx($('rc').value.trim())===RESET_HASH){S={codename:'',oath:false,m:{}};save();go('start')}else $('rm').textContent='Wrong code.'};
+}
+render();
+</script></body></html>

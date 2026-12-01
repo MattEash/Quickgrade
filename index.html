@@ -85,6 +85,9 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
 .tpl{display:grid;grid-template-columns:1fr 120px 90px 80px auto;gap:8px;align-items:center;border-top:1px solid var(--line);padding:8px 0}
 .tpl .ctl{display:flex;gap:4px}
 @media (max-width:700px){.tpl{grid-template-columns:1fr 1fr}.tpl input[type=text]{grid-column:1/-1}}
+.cmt{width:100%;min-height:72px;border:2px solid #8792a3;border-radius:10px;padding:10px 12px;font:inherit;background:#fff;resize:vertical}
+.setby{font-size:13px;font-weight:700;color:var(--navy)}
+.cellbtn{background:none;border:0;padding:0;min-height:44px;width:100%;text-align:right;font:inherit;color:var(--focus);text-decoration:underline}
 .warn{background:#fff4d6;border:2px solid #8a4b00;border-radius:12px;padding:10px 12px;margin-bottom:12px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 </style>
@@ -120,19 +123,20 @@ function rub(label,level){return{id:uid(),type:'rubric',label,level:level||0}}
 function chk(label,points,level){return{id:uid(),type:'check',label,points,level:level||0}}
 function mkClass(name,section,note,template,word){return{id:uid(),name,section,note:note||'',stationWord:word||'Pi',stationCount:12,reachedOnly:false,template,excluded:{},stations:{},credits:[]}}
 function tpl6(){return[rub('Plan to game'),rub('Game works'),rub('Win / lose / restart'),rub('Test and fix'),rub('Explain-It check')]}
-function tpl7(){return[chk('Level 1 checkpoint',10,1),chk('Level 2 checkpoint',10,2),rub('Level 3: my own game works',3),rub('Test and fix'),rub('Explain-It check')]}
+function tpl7(){return[rub('Plan (Level 3)',3),rub('It runs'),rub('Input and logic'),rub('Test and fix'),rub('Explain-It check')]}
+function stdTpl(nm){const g=String(nm||'').trim().slice(0,3);return g==='6th'?tpl6():g==='7th'?tpl7():g==='8th'?tpl8():null}
 function tpl8(){return[rub('Clean HTML (Level 1)',1),rub('Content and menu (Level 2)',2),rub('CSS theme (Level 3)',3),rub('Test and fix'),rub('Explain-It check')]}
 function defaults(){
   const c=[mkClass('6th Grade','Sec 1','',tpl6()),mkClass('6th Grade','Sec 2','',tpl6()),
     mkClass('7th Grade','Sec 1','',tpl7()),mkClass('7th Grade','Sec 2','',tpl7()),
     mkClass('8th Grade','Sec 1','5th period',tpl8()),mkClass('8th Grade','Sec 2','6th period',tpl8())];
-  return{version:1,settings:{start:'2026-12-01',target:2,pts:{meets:20,almost:15,notyet:5},days:[1,2,3,4,5],mode:'weekdays',lastBackup:null},
+  return{version:2,settings:{start:'2026-12-01',target:2,pts:{meets:20,almost:15,notyet:5},days:[1,2,3,4,5],mode:'weekdays',lastBackup:null},
     classes:c,undo:[],ui:{classId:c[0].id,view:'class',station:null}};
 }
 let S;
 function load(){try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){S=null}
   if(!S||!Array.isArray(S.classes)||!S.classes.length)S=defaults();
-  S.undo=S.undo||[];S.ui=S.ui||{view:'class'};S.sync=Object.assign({on:false,url:'',key:'',outbox:[],last:null,err:null},S.sync||{});
+  S.undo=S.undo||[];S.ui=S.ui||{view:'class'};S.version=2;S.sync=Object.assign({on:false,url:'',key:'',outbox:[],last:null,err:null},S.sync||{});
   if(!S.classes.find(c=>c.id===S.ui.classId))S.ui.classId=S.classes[0].id;}
 function store(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){alert('Could not save on this iPad (storage full or blocked). Export a backup now.')}}
 function save(){store();if(S.sync&&S.sync.on)scheduleSync()}
@@ -174,9 +178,15 @@ function particip(c,stu){
   if(stu.since&&stu.since>start)start=stu.since;
   const n=c.credits.filter(k=>k.sid===stu.id&&k.d>=start&&k.d<=t).length;
   const td=c.credits.filter(k=>k.sid===stu.id&&k.d===t).length;
-  if(!days)return{pct:null,n,days,avg:null,td};
-  const avg=n/days;return{pct:Math.round(Math.min(avg/(+S.settings.target||2),1)*100),n,days,avg,td};
+  const avg=days?n/days:null,auto=days?Math.round(Math.min(avg/(+S.settings.target||2),1)*100):null;
+  const set=stu.partOverride!=null&&stu.partOverride!=='';
+  return{pct:set?+stu.partOverride:auto,auto,set,n,days,avg,td};
 }
+const fmtP=pa=>fmt(pa.pct)+(pa.set?' (set by teacher)':'');
+const cmtText=(st,s)=>[st&&st.comment?'Station: '+st.comment:'',s&&s.comment?'Student: '+s.comment:''].filter(Boolean).join(' | ');
+function setPart(c,n,s,v){const old=s.partOverride;if(v===''||v==null){delete s.partOverride}else{v=Math.round(Math.max(0,Math.min(100,+v)));if(isNaN(v))return false;s.partOverride=v}
+  if(old!==s.partOverride&&S.sync.on)S.sync.outbox.push({id:uid()+uid(),ts:Date.now(),date:today(),cls:c.name+' '+c.section,station:c.stationWord+' '+n,student:s.name,item:'Participation',mark:s.partOverride==null?'Reset to auto':'Set by teacher: '+s.partOverride+'%',points:'',newCheck:false});
+  save();return true}
 function avg(a){a=a.filter(x=>x!=null);return a.length?Math.round(a.reduce((x,y)=>x+y,0)/a.length):null}
 const fmt=p=>p==null?'—':p+'%';
 
@@ -245,9 +255,10 @@ function vStation(c){
   <div class="card"><div class="chips">`;
   const t=today();
   ss.forEach(s=>{const pr=project(c,st,s.id),pa=particip(c,s);const ab=s.absent&&s.absent[t];
-    h+=`<button class="chip${ab?' absent':''}" data-act="student" data-sid="${s.id}"><span class="n">${esc(s.name)}${ab?' · absent today':''}</span><span class="s">Project ${fmt(pr.pct)} (${pr.e}/${pr.p}) · Part. ${fmt(pa.pct)} · +${pa.td} today</span></button>`});
+    h+=`<button class="chip${ab?' absent':''}" data-act="student" data-sid="${s.id}"><span class="n">${esc(s.name)}${ab?' · absent today':''}</span><span class="s">Project ${fmt(pr.pct)} (${pr.e}/${pr.p}) · Part. ${fmtP(pa)} · +${pa.td} today${s.comment?' · 💬':''}</span></button>`});
   if(!ss.length)h+=`<span class="stats">No students yet. Add 1–4 below (names or initials).</span>`;
-  h+=`</div><form class="row" data-form="addStudent" style="margin-top:10px"><label class="sr" for="newStu">Student name or initials</label><input type="text" id="newStu" placeholder="Name or initials (comma for several)" autocomplete="off" autocapitalize="words" style="flex:1;min-width:200px"><button class="btn primary">Add</button></form></div>`;
+  h+=`</div><form class="row" data-form="addStudent" style="margin-top:10px"><label class="sr" for="newStu">Student name or initials</label><input type="text" id="newStu" placeholder="Name or initials (comma for several)" autocomplete="off" autocapitalize="words" style="flex:1;min-width:200px"><button class="btn primary">Add</button></form>
+  <p style="margin:12px 0 0"><label for="stComment" style="font-weight:600">Station comment (optional)</label><textarea id="stComment" class="cmt" data-cmt="station" placeholder="Notes for this station. Saves as you type.">${esc(st.comment||'')}</textarea></p></div>`;
   h+=`<div class="card">`;
   c.template.forEach(it=>h+=itemBlock(c,st,n,it));
   if(!c.template.length)h+=`<p class="stats">No checklist items. Add them in Setup.</p>`;
@@ -270,12 +281,12 @@ function vSummary(c){
   let rows='',all=[];
   for(let n=1;n<=c.stationCount;n++){const st=c.stations[n];if(!st)continue;
     st.students.forEach(s=>{const pr=project(c,st,s.id),pa=particip(c,s);all.push([pr.pct,pa.pct]);
-      rows+=`<tr><td>${esc(c.stationWord)} ${n}</td><th scope="row">${esc(s.name)}</th><td class="num">${fmt(pr.pct)}</td><td class="num">${pr.e}/${pr.p}</td><td class="num">${fmt(pa.pct)}</td><td class="num">${pa.n}</td><td class="num">${pa.days}</td><td class="num">${pa.avg==null?'—':pa.avg.toFixed(1)}</td><td class="num">${pa.td}</td></tr>`})}
+      rows+=`<tr><td>${esc(c.stationWord)} ${n}</td><th scope="row">${esc(s.name)}</th><td class="num">${fmt(pr.pct)}</td><td class="num">${pr.e}/${pr.p}</td><td class="num"><button class="cellbtn" data-act="setPart" data-n="${n}" data-sid="${s.id}" aria-label="Set participation for ${esc(s.name)}">${fmt(pa.pct)}</button>${pa.set?`<span class="setby">set by teacher${pa.auto!=null?' (auto '+pa.auto+'%)':''}</span>`:''}</td><td class="num">${pa.n}</td><td class="num">${pa.days}</td><td class="num">${pa.avg==null?'—':pa.avg.toFixed(1)}</td><td class="num">${pa.td}</td><td>${esc(cmtText(st,s))}</td></tr>`})}
   const days=countedDays(c,null);
   return `<h2>Summary · ${esc(cname(c))}</h2>
-  <p class="stats">Class days counted so far: <b>${days.length}</b>${days.length?' ('+days.map(nice).join(', ')+')':''}. Target: <b>${esc(S.settings.target)}</b> new checks a day for full participation.</p>
-  ${all.length?`<div class="tablewrap"><table><caption class="sr">Grades for ${esc(cname(c))}</caption><thead><tr><th>Station</th><th>Student</th><th class="num">Project</th><th class="num">Points</th><th class="num">Participation</th><th class="num">New checks</th><th class="num">Class days</th><th class="num">Avg / day</th><th class="num">Today</th></tr></thead><tbody>${rows}</tbody>
-  <tfoot><tr><th colspan="2" scope="row">Class average</th><td class="num">${fmt(avg(all.map(a=>a[0])))}</td><td></td><td class="num">${fmt(avg(all.map(a=>a[1])))}</td><td colspan="4"></td></tr></tfoot></table></div>`:'<p>No students in this class yet.</p>'}
+  <p class="stats">Class days counted so far: <b>${days.length}</b>${days.length?' ('+days.map(nice).join(', ')+')':''}. Target: <b>${esc(S.settings.target)}</b> new checks a day for full participation. Tap a participation number to set it yourself.</p>
+  ${all.length?`<div class="tablewrap"><table><caption class="sr">Grades for ${esc(cname(c))}</caption><thead><tr><th>Station</th><th>Student</th><th class="num">Project</th><th class="num">Points</th><th class="num">Participation</th><th class="num">New checks</th><th class="num">Class days</th><th class="num">Avg / day</th><th class="num">Today</th><th>Comments</th></tr></thead><tbody>${rows}</tbody>
+  <tfoot><tr><th colspan="2" scope="row">Class average</th><td class="num">${fmt(avg(all.map(a=>a[0])))}</td><td></td><td class="num">${fmt(avg(all.map(a=>a[1])))}</td><td colspan="5"></td></tr></tfoot></table></div>`:'<p>No students in this class yet.</p>'}
   <div class="row" style="margin-top:12px"><button class="btn" data-act="csv">Export all classes (CSV)</button></div>`;
 }
 function vSettings(c){
@@ -293,7 +304,7 @@ function vSettings(c){
     ${it.type==='check'?`<label class="sr" for="tp${i}">Points</label><input type="number" id="tp${i}" min="0" inputmode="numeric" data-chg="tpl" data-i="${i}" data-f="points" value="${+it.points||0}" title="Points">`:`<span class="stats">${s.pts.meets} max</span>`}
     <label><span class="sr">Level</span><input type="number" min="0" max="9" inputmode="numeric" data-chg="tpl" data-i="${i}" data-f="level" value="${it.level||0}" style="width:70px" aria-label="Level for ${esc(it.label)}"></label>
     <span class="ctl"><button class="btn small" data-act="tplMove" data-i="${i}" data-d="-1" aria-label="Move ${esc(it.label)} up">↑</button><button class="btn small" data-act="tplMove" data-i="${i}" data-d="1" aria-label="Move ${esc(it.label)} down">↓</button><button class="btn small danger" data-act="tplDel" data-i="${i}" aria-label="Remove ${esc(it.label)}">✕</button></span></div>`});
-  h+=`<div class="row" style="margin-top:8px"><button class="btn small" data-act="tplAdd" data-t="rubric">+ Rubric row</button><button class="btn small" data-act="tplAdd" data-t="check">+ Task</button><button class="btn small" data-act="tplCopy">Copy checklist to other section</button></div>
+  h+=`<div class="row" style="margin-top:8px"><button class="btn small" data-act="tplAdd" data-t="rubric">+ Rubric row</button><button class="btn small" data-act="tplAdd" data-t="check">+ Task</button><button class="btn small" data-act="tplCopy">Copy checklist to other section</button>${stdTpl(c.name)?`<button class="btn small" data-act="tplStd">Reset to standard ${esc(c.name.trim().slice(0,3))} rows</button>`:''}</div>
   <h3>Days that don't count for this class</h3><p class="stats">Event days, sub days, field trips. Students are not penalized on these days. (Mark one student absent from their name on the station screen.)</p>
   <div class="chips">${Object.keys(c.excluded).sort().map(d=>`<button class="chip" data-act="unexclude" data-d="${d}" aria-label="Count ${nice(d)} again">${nice(d)} ✕</button>`).join('')||'<span class="stats">None</span>'}</div>
   <form class="row" data-form="exclude" style="margin-top:8px"><label class="sr" for="exDay">Date to skip</label><input type="date" id="exDay" value="${today()}"><button class="btn small">Skip this day</button><label class="chk"><input type="checkbox" id="exAll"> All classes</label></form>
@@ -330,11 +341,17 @@ function studentDlg(sid){
   <p><label>Name or initials<br><input type="text" id="dName" value="${esc(s.name)}" style="width:100%"></label></p>
   <p><label>Move to<br><select class="field" id="dMove">${opts.join('')}</select></label></p>
   <p class="stats">Counting participation from ${nice(s.since||S.settings.start)}.</p>
+  <div class="card" style="margin:8px 0"><div style="font-weight:600">Participation: ${fmt(particip(C(),s).pct)}${particip(C(),s).set?' <span class="setby">set by teacher</span>':' (automatic)'}</div>
+  <div class="row" style="margin-top:6px"><label>Set % (0–100)<br><input type="number" id="dPart" min="0" max="100" inputmode="numeric" value="${s.partOverride!=null?s.partOverride:''}" placeholder="auto ${particip(C(),s).auto==null?'—':particip(C(),s).auto}" style="width:120px"></label>
+  <button class="btn small" id="dPartSet" type="button" style="align-self:flex-end">Set</button><button class="btn small" id="dPartReset" type="button" style="align-self:flex-end"${s.partOverride==null?' disabled':''}>Reset to auto</button></div></div>
+  <p><label for="dCmt" style="font-weight:600">Comment (optional)</label><textarea id="dCmt" class="cmt" data-cmt="student" data-sid="${s.id}" placeholder="Notes about this student. Saves as you type.">${esc(s.comment||'')}</textarea></p>
   <div class="row" style="justify-content:space-between"><button class="btn danger" id="dDel" type="button">Remove student</button><button class="btn primary" id="dOk" type="button">Done</button></div>`;
   d.showModal();
   $('#dAbsAdd').onclick=()=>{const v=$('#dAbsDay').value;if(!v)return;s.absent=s.absent||{};if(s.absent[v])delete s.absent[v];else s.absent[v]=true;save();d.close();studentDlg(sid)};
   $('#dDel').onclick=()=>{if(!confirm('Remove '+s.name+' from this station? Their checks stay in the log but no longer show.'))return;st.students=st.students.filter(x=>x.id!==sid);save();d.close();render()};
-  $('#dOk').onclick=()=>{s.absent=s.absent||{};if($('#dAbs').checked)s.absent[t]=true;else delete s.absent[t];
+  $('#dPartSet').onclick=()=>{const v=$('#dPart').value;if(v===''){$('#dPart').focus();return}if(setPart(c,S.ui.station,s,v)){d.close();studentDlg(sid);toast('Participation set to '+s.partOverride+'%',true)}};
+  $('#dPartReset').onclick=()=>{setPart(c,S.ui.station,s,'');d.close();studentDlg(sid);toast('Participation back to automatic',true)};
+  $('#dOk').onclick=()=>{s.comment=$('#dCmt').value;const pv=$('#dPart').value;if(pv!==''&&+pv!==s.partOverride)setPart(c,S.ui.station,s,pv);s.absent=s.absent||{};if($('#dAbs').checked)s.absent[t]=true;else delete s.absent[t];
     const nm=$('#dName').value.trim();if(nm)s.name=nm;const to=+$('#dMove').value;
     if(to!==S.ui.station){st.students=st.students.filter(x=>x.id!==sid);stn(c,to).students.push(s)}
     save();d.close();render()};
@@ -350,10 +367,10 @@ function download(name,text,type){
 function exportJson(){S.settings.lastBackup=Date.now();save();const o=Object.assign({},S,{undo:[]});download('quickgrade-backup-'+today()+'.json',JSON.stringify(o,null,1),'application/json');render()}
 function csv(){
   const q=v=>{v=String(v==null?'':v);return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
-  const L=[['Class','Section','Station','Student','Project %','Points earned','Points possible','Participation %','New checks','Class days counted','Avg checks per day','Item marks'].join(',')];
+  const L=[['Class','Section','Station','Student','Project %','Points earned','Points possible','Participation %','New checks','Class days counted','Avg checks per day','Participation set by','Station comment','Student comment','Item marks'].join(',')];
   S.classes.forEach(c=>{for(let n=1;n<=c.stationCount;n++){const st=c.stations[n];if(!st)continue;st.students.forEach(s=>{const pr=project(c,st,s.id),pa=particip(c,s);
     const im=items(c,st).map(it=>{const v=eff(st,it,s.id);return it.label+': '+(it.type==='rubric'?(RLAB[v]||'-'):(v?'done':'-'))}).join('; ');
-    L.push([c.name,c.section,c.stationWord+' '+n,s.name,pr.pct==null?'':pr.pct,pr.e,pr.p,pa.pct==null?'':pa.pct,pa.n,pa.days,pa.avg==null?'':pa.avg.toFixed(2),im].map(q).join(','))})}});
+    L.push([c.name,c.section,c.stationWord+' '+n,s.name,pr.pct==null?'':pr.pct,pr.e,pr.p,pa.pct==null?'':pa.pct,pa.n,pa.days,pa.avg==null?'':pa.avg.toFixed(2),pa.set?'Teacher':'Auto',st.comment||'',s.comment||'',im].map(q).join(','))})}});
   download('quickgrade-grades-'+today()+'.csv',L.join('\r\n'),'text/csv');
 }
 $('#importFile').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();
@@ -370,6 +387,9 @@ document.addEventListener('click',e=>{
     if(b.dataset.v==='same'){setMark(+b.dataset.n,it.id,sid,null);return}
     const v=+b.dataset.v,cur=eff(st,it,sid);const nv=cur===v?0:v;setMark(+b.dataset.n,it.id,sid,nv)}
   else if(a==='undo')undo();
+  else if(a==='setPart'){const st=stn(c,+b.dataset.n),s=st.students.find(x=>x.id===b.dataset.sid);if(!s)return;const pa=particip(c,s);
+    const v=prompt('Participation % for '+s.name+' (0–100).\nLeave blank to go back to automatic'+(pa.auto!=null?' ('+pa.auto+'%)':'')+'.',s.partOverride!=null?s.partOverride:'');
+    if(v===null)return;if(!setPart(c,+b.dataset.n,s,v.trim()))alert('Type a number from 0 to 100.');render()}
   else if(a==='expand'){expanded[b.dataset.item]=!expanded[b.dataset.item];render()}
   else if(a==='student')studentDlg(b.dataset.sid);
   else if(a==='delTask'){const st=stn(c,S.ui.station);if(!confirm('Remove this quick task? Its checks will be removed too.'))return;
@@ -380,6 +400,8 @@ document.addEventListener('click',e=>{
   else if(a==='tplCopy'){const others=S.classes.filter(x=>x!==c&&x.name===c.name);if(!others.length){alert('No other section named '+c.name+'.');return}
     if(!confirm('Copy this checklist to '+others.map(cname).join(', ')+'? Their current marks on old items will no longer show.'))return;
     others.forEach(o=>o.template=c.template.map(it=>Object.assign({},it,{id:uid()})));save();toast('Checklist copied',true)}
+  else if(a==='tplStd'){const t=stdTpl(c.name);if(!t)return;if(!confirm('Replace this checklist with the standard '+c.name.trim().slice(0,3)+' rows ('+t.map(i=>i.label).join(', ')+')? Marks on the old items will no longer show. Students and comments stay.'))return;
+    c.template=t;save();render();toast('Standard rows loaded',true)}
   else if(a==='unexclude'){delete c.excluded[b.dataset.d];save();render()}
   else if(a==='addClass'){const nm=prompt('Class name (e.g. 7th Grade)');if(!nm)return;const sec=prompt('Section (e.g. Sec 3)')||'';const nc=mkClass(nm.trim(),sec.trim(),'',[]);S.classes.push(nc);S.ui.classId=nc.id;save();render()}
   else if(a==='delClass'){if(S.classes.length<2){alert('Keep at least one class.');return}if(!confirm('Delete '+cname(c)+' and all its stations and checks? Export a backup first if unsure.'))return;
@@ -400,6 +422,9 @@ document.addEventListener('submit',e=>{e.preventDefault();const f=e.target.datas
   else if(f==='addTask'){const st=stn(c,S.ui.station),l=$('#newTask').value.trim();if(!l)return;st.adhoc.push({id:uid(),type:'check',label:l,points:Math.max(0,+$('#newTaskPts').value||0),adhoc:true});save();render()}
   else if(f==='exclude'){const d=$('#exDay').value;if(!d)return;(($('#exAll').checked)?S.classes:[c]).forEach(x=>x.excluded[d]=true);save();render()}
 });
+let cmtT;document.addEventListener('input',e=>{const el=e.target,k=el.dataset&&el.dataset.cmt;if(!k)return;const c=C(),st=stn(c,S.ui.station);
+  if(k==='station')st.comment=el.value;else{const s=st.students.find(x=>x.id===el.dataset.sid);if(s)s.comment=el.value}
+  clearTimeout(cmtT);cmtT=setTimeout(save,600)});
 document.addEventListener('change',e=>{const el=e.target,k=el.dataset.chg;if(!k)return;const c=C(),f=el.dataset.f;
   if(k==='pickClass'){S.ui.classId=el.value;if(S.ui.view==='station')S.ui.view='class';save();render();return}
   if(k==='cls'){if(f==='reachedOnly')c[f]=el.checked;else if(f==='stationCount')c[f]=Math.max(1,Math.min(40,+el.value||12));else c[f]=el.value.trim()}
@@ -419,7 +444,7 @@ function queueEv(c,n,it,s,v,isNew,pre){if(!S.sync.on)return;
   if(S.sync.outbox.length>5000)S.sync.outbox.splice(0,S.sync.outbox.length-5000)}
 function snapshot(){return S.classes.map(c=>{const rows=[];for(let n=1;n<=c.stationCount;n++){const st=c.stations[n];if(!st)continue;
   st.students.forEach(s=>{const pr=project(c,st,s.id),pa=particip(c,s);rows.push([c.stationWord+' '+n,s.name,pr.pct==null?'':pr.pct,pr.e+'/'+pr.p,pa.pct==null?'':pa.pct,pa.n,pa.days,pa.avg==null?'':+pa.avg.toFixed(2),
-    items(c,st).map(it=>{const v=eff(st,it,s.id);return it.label+': '+(it.type==='rubric'?(RLAB[v]||'-'):(v?'done':'-'))}).join('; ')])})}
+    items(c,st).map(it=>{const v=eff(st,it,s.id);return it.label+': '+(it.type==='rubric'?(RLAB[v]||'-'):(v?'done':'-'))}).join('; '),pa.set?'Teacher':'Auto',cmtText(st,s)])})}
   return{name:c.name+' '+c.section,rows}})}
 function syncStatus(){const y=S.sync;if(!y.on)return'Sync is off.';const n=y.outbox.length;
   if(!y.url)return'Paste the web app URL to start syncing.';

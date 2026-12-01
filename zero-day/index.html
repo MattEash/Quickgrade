@@ -33,6 +33,20 @@ th,td{border:1px solid var(--g);padding:8px;text-align:left;vertical-align:top}
 iframe{width:100%;height:240px;border:2px solid var(--d);background:#fff}
 pre.src{max-height:300px;overflow:auto;background:#000;border:2px solid var(--d);padding:10px;white-space:pre-wrap;word-break:break-word;font:inherit}
 .big{font-size:56px;text-align:center;letter-spacing:6px;margin:6px 0}
+.vis{border:2px dashed var(--d);padding:10px 12px;margin-top:10px}
+.vis .lab{color:var(--a);margin:0 0 6px}
+.compare{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+@media (max-width:600px){.compare{grid-template-columns:1fr}}
+.panel{border:1px solid var(--g);padding:8px;background:#000}
+.alpha{display:flex;flex-wrap:wrap;gap:3px;margin:6px 0}
+.alpha span{display:inline-flex;min-width:26px;height:26px;align-items:center;justify-content:center;border:1px solid var(--g);font-size:15px}
+.str{margin:8px 0}.str .nm{display:block}
+.strbar{height:16px;border:2px solid var(--g);background:#000;margin:4px 0}
+.strbar>i{display:block;height:100%}
+.strbar.weak>i{width:28%;background:var(--r)}
+.strbar.strong>i{width:92%;background:var(--g)}
+.chk{margin:0;padding-left:1.2em}.chk li{margin:4px 0}
+.tree{margin:0;padding-left:1.3em;line-height:1.7}
 @media print{body{background:#fff;color:#000}.box,.card{border-color:#000;background:#fff}.noprint{display:none}.dim,.ok,.warn,.bad{color:#000}th,td{border-color:#000}}
 @media (prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
 </style></head><body>
@@ -123,7 +137,11 @@ const M=[
  brief:'Mission: A club website leaked a secret by mistake. Find it so we can fix it. Web pages are made of code. Look at the code, not just the page.',
  hints:['Look at the code behind the page.','Tap VIEW SOURCE. Look for text that starts with <!--','The flag is inside that comment.'],
  flag:'0ac26639265d4f',
- intel:'Anyone can read the code of a page (Ctrl+U). Never put secrets in it. Defender tip: check your code before you share it.',
+ briefing:{what:['A web page is made of code called HTML. The browser draws the page from that code, including comments you cannot see on the screen.'],
+  why:['Anyone can read the code of a page, so a secret left there is not a secret.'],
+  ex:['A club site might leave a password in a comment. Anyone who looks at the code can read it.'],
+  vis:'<div class="vis"><div class="lab">Screen vs. code</div><div class="compare"><div class="panel"><b>What you see</b><div>Welcome to the club!</div></div><div class="panel"><b>What is in the code</b><div class="mono">Welcome to the club!\n&lt;!-- leftover secret --&gt;</div></div></div></div>'},
+ intel:{p:['Anyone can view the code of a web page. Comments and hidden boxes travel with the page even if they do not show on the screen.','Never put passwords or other secrets in page code.','Hiding text on the screen is not the same as protecting it.'],tip:'Before you share a page, search the code for leftover notes and secrets and take them out.'},
  q:[{t:'Where did the flag hide?',o:['In a comment in the page code','In a locked safe','In the browser history'],a:0,e:'Comments sit in the code. The browser hides them but still sends them.'},
     {t:'What should developers NEVER leave in page code?',o:['Titles','Secrets and passwords','Colors'],a:1,e:'Anyone can view source. Keep secrets on the server, not in the page.'}],
  ws(el){
@@ -137,7 +155,11 @@ const M=[
  brief:'Mission: Read a scrambled note. A Caesar cipher moves every letter the same number of steps. Turn the dial until it makes sense.',
  hints:['Try the dial. One setting reads like English.','Look for short words like THE or IS.','The shift is between 5 and 9.'],
  flag:'14646800eee41a',
- intel:'A Caesar cipher is very old and easy to crack: only 25 shifts. Real encryption has far too many keys to try. Defender tip: use real encryption, not tricks.',
+ briefing:{what:['A Caesar cipher moves every letter the same number of steps. That number is the key, also called the shift.'],
+  why:['It is weak because there are only 25 shifts to try. Real encryption has far too many keys to guess.'],
+  ex:['Shift CAT by 1 and it becomes DBU. Shift it back by 1 to get CAT again.'],
+  vis:'<div class="vis"><div class="lab">Alphabet shift of 1</div><div>Plain</div><div class="alpha"><span>A</span><span>B</span><span>C</span><span>D</span><span>E</span><span>F</span><span>G</span><span>H</span><span>I</span><span>J</span><span>K</span><span>L</span><span>M</span><span>N</span><span>O</span><span>P</span><span>Q</span><span>R</span><span>S</span><span>T</span><span>U</span><span>V</span><span>W</span><span>X</span><span>Y</span><span>Z</span></div><div>Shift 1</div><div class="alpha"><span>B</span><span>C</span><span>D</span><span>E</span><span>F</span><span>G</span><span>H</span><span>I</span><span>J</span><span>K</span><span>L</span><span>M</span><span>N</span><span>O</span><span>P</span><span>Q</span><span>R</span><span>S</span><span>T</span><span>U</span><span>V</span><span>W</span><span>X</span><span>Y</span><span>Z</span><span>A</span></div><p class="mono">CAT &rarr; DBU</p></div>'},
+ intel:{p:['A Caesar cipher is a simple shift of the alphabet. It is weak because there are only 25 shifts to try.','The shift number is the key. Anyone who learns the key can read the message.','Real encryption uses a huge number of keys, so guessing does not work.'],tip:'Use real encryption, not letter-shift tricks, to protect anything important.'},
  q:[{t:'Why is a Caesar cipher weak?',o:['Only 25 shifts to try','It needs a computer','It uses numbers'],a:0,e:'Trying all 25 shifts takes seconds.'},
     {t:'What is the cipher key in this game?',o:['The shift number','The message length','The first letter'],a:0,e:'The shift is the secret key. Anyone who learns it can decode.'}],
  ws(el){
@@ -151,7 +173,11 @@ const M=[
  brief:'Mission: You are the security checker for a pretend company. Passwords are saved as hashes (scrambled codes). Use the audit tool to find the 3 weak passwords. Then you can warn the users.',
  hints:['Press TEST on each user. The tool tries common words.','One user is safe. Look at why: it is long.','Test agent_fox, pixel_pat, and gamer_x. The flag shows after all 3.'],
  flag:'1e20ead018292a',
- intel:'Short, common passwords are risky. They are easy to guess. A long passphrase of random words is strong. Use a different one for each account. Never share passwords.',
+ briefing:{what:['Sites save a hash of your password, not the password itself. A hash is a one-way scrambled fingerprint that you cannot turn back.'],
+  why:['Short or common passwords are easy to guess if a hash list leaks. A long passphrase of random words is much harder to guess.'],
+  ex:['The word pizza is weak. A phrase like purple-tacos-dance-on-mars is much stronger.'],
+  vis:'<div class="vis"><div class="lab">Password strength</div><div class="str"><span class="nm">pizza</span><div class="strbar weak" aria-label="weak"><i></i></div><span class="bad">Weak</span></div><div class="str"><span class="nm">purple-tacos-dance-on-mars</span><div class="strbar strong" aria-label="strong"><i></i></div><span class="ok">Strong</span></div></div>'},
+ intel:{p:['A hash is a one-way scrambled fingerprint of a password.','Short, common passwords are risky because they are easy to guess.','A long passphrase of a few random words is much stronger. Use a different one for each account, and never share them.'],tip:'Make a long passphrase. Keep it in a password manager, or write it down in a safe place at home.'},
  q:[{t:'Which password is strongest?',o:['pizza123','purple-tacos-dance-on-mars','qwerty'],a:1,e:'Long and random-word passphrases are the hardest to guess.'},
     {t:'What is a hash?',o:['A one-way scrambled fingerprint','A secret message you can undo','A kind of virus'],a:0,e:'A hash cannot be turned back, but attackers can guess and compare.'}],
  ws(el){
@@ -171,7 +197,11 @@ const M=[
  brief:'Mission: Six messages are in the inbox. Two are phishing (tricks). Open each one. Report the phish. Find both for the flag. All names are made up.',
  hints:['Phish use panic, prizes, or ask for passwords.','Check the sender and any links.','One is about an account. One is about a prize.'],
  flag:'164569c02b3395',
- intel:'Phishing tries to trick you. Red flags: panic, prizes, odd senders, surprise files. Defender tip: stop and ask a trusted adult.',
+ briefing:{what:['Phishing is a fake message that tries to trick you into giving information or opening something unsafe.'],
+  why:['One click or one typed password can put an account at risk. Red flags help you stop in time.'],
+  ex:['A message might rush you and ask for your password. Real helpers do not do that.'],
+  vis:'<div class="vis"><div class="lab">Red-flag checklist</div><ul class="chk"><li>It rushes you or uses panic.</li><li>It offers a prize that seems too good to be true.</li><li>The sender address looks odd.</li><li>It asks you to type a password.</li><li>It wants you to open a surprise file.</li></ul></div>'},
+ intel:{p:['Phishing uses tricks, not fancy tools.','Red flags include panic, big prizes, odd sender addresses, and surprise files.','A real helper will not ask you to type a password in a message. If you are not sure, stop.'],tip:'Do not click, download, or type a password. Ask a trusted adult first.'},
  q:[{t:'Which is a phishing red flag?',o:['"Act NOW or lose your account!"','A message from a teammate you expected','A calm reminder with no links'],a:0,e:'Fake urgency is a classic phishing trick.'},
     {t:'You get a surprise file to download. What do you do?',o:['Open it to see','Do not open it, ask an adult','Forward it to friends'],a:1,e:'Surprise files can hide malware. Ask first.'}],
  ws(el){
@@ -193,7 +223,11 @@ const M=[
  brief:'Mission: Explore a pretend server. Find the hidden flag. Type help to start.',
  hints:['Type ls to see files. Type ls -a to see hidden files too.','Read a file with cat. Try: cat readme.txt','Try: cd .vault then cat flag.txt'],
  flag:'0ca6e16dc0174e',
- intel:'Hidden files start with a dot. They are not really secret. Defender tip: protect files with permissions, not hiding. Logs help you see what happened.',
+ briefing:{what:['A server stores files in folders. Hidden files start with a dot, and in this game ls -a shows them. Logs are notes the server writes about what happened.'],
+  why:['Hidden files are not really secret. Admins read logs to find problems and fix them.'],
+  ex:['A log might say a file was moved to a hidden folder, which helps an admin find it.'],
+  vis:'<div class="vis"><div class="lab">A pretend server</div><ul class="tree"><li>home/agent/<ul class="tree"><li>readme.txt</li><li>notes.txt</li><li><b>.vault/</b> <span class="dim">(hidden: starts with a dot)</span><ul class="tree"><li>flag.txt</li></ul></li></ul></li></ul></div>'},
+ intel:{p:['A server holds files and folders. Hidden files start with a dot, so a normal list does not show them, but they are not locked.','The command ls -a lists hidden files too.','Logs record what happened and help you find problems. Real protection uses permissions and encryption, not hiding.'],tip:'If you help care for a computer, check the logs. Never leave secrets in a hidden folder.'},
  q:[{t:'What does ls -a show?',o:['Only folders','Hidden files too','Deleted files'],a:1,e:'-a means all, including dotfiles.'},
     {t:'Is a hidden (dot) file safe for secrets?',o:['Yes, nobody can see it','No, anyone can list it with ls -a','Only on Mondays'],a:1,e:'Hidden just means not listed by default. Protect with permissions.'}],
  ws(el){
@@ -231,7 +265,11 @@ const M=[
  brief:'Bonus: A message looks like random letters. It is Base64. Decode it with the tool.',
  hints:['Base64 often ends with =','Paste it in the box. Press DECODE.','The decoded text is the flag.'],
  flag:'0c46a0382ebf9d',
- intel:'Base64 is encoding, NOT secret code. Anyone can decode it. Defender tip: never use it to hide passwords.',
+ briefing:{what:['Encoding changes data into a different shape so it can travel. Base64 is encoding, not encryption, because anyone can decode it with no secret key.'],
+  why:['Base64 does not hide a secret. If you can see the encoded text, you can turn it back.'],
+  ex:['HELLO can be written as SEVMTE8= in Base64. Anyone with a decode tool can turn it back into HELLO.'],
+  vis:'<div class="vis"><div class="lab">Encoding is not a secret</div><p class="mono big" style="font-size:22px;letter-spacing:2px">HELLO &rarr; SEVMTE8=</p><p class="dim">Anyone can decode this. There is no key.</p></div>'},
+ intel:{p:['Base64 is encoding, not encryption. It has no secret key, so anyone can decode it.','Use it to move data, not to hide passwords.','Real secrets need real encryption and a strong password.'],tip:'If you see Base64, treat it as readable, not locked. Never use it to store a password.'},
  q:[{t:'Is Base64 encryption?',o:['Yes, it is unbreakable','No, anyone can decode it','Only for emails'],a:1,e:'Encoding is reversible with no key.'},
     {t:'Which is safe for hiding a password?',o:['Base64','Strong encryption and a good password manager','Reversing the letters'],a:1,e:'Encoding is not protection.'}],
  ws(el){
@@ -244,7 +282,7 @@ const M=[
 /* ---------- views ---------- */
 const app=$('app');let view={n:(S.codename&&S.oath)?'hub':'start'};
 function go(n,id){view={n,id};render();window.scrollTo(0,0)}
-function render(){({start:vStart,hub:vHub,mission:vMission,report:vReport})[S.codename&&S.oath||view.n==='start'?view.n:'start']()}
+function render(){({start:vStart,hub:vHub,briefing:vBriefing,mission:vMission,report:vReport})[S.codename&&S.oath||view.n==='start'?view.n:'start']()}
 function topbar(){return '<div class="row noprint" style="justify-content:space-between"><b>AGENT: '+esc(S.codename)+'</b><span>RANK: <span class="warn">'+curRank()+'</span> | SCORE: '+overall()+'%</span></div>'}
 function vStart(){
   app.innerHTML='<h1>&gt; OPERATION: ZERO DAY_</h1><div class="box"><div id="boot" class="mono"></div></div><div class="box"><label for="cn"><b>Pick your agent codename</b> (no real names!)</label><br><input id="cn" maxlength="20" autocomplete="off" placeholder="e.g. ShadowFox" value="'+esc(S.codename)+'"><br><br><label><input type="checkbox" id="oath"> <b>AGENT OATH:</b> I only hack things made for us to hack. Never real accounts, websites, or school systems.</label><br><br><button id="go">START MISSION BOARD</button><div id="err" class="bad"></div></div>';
@@ -257,8 +295,16 @@ function vStart(){
 function vHub(){
   app.innerHTML=topbar()+'<h1>&gt; MISSION BOARD</h1><div class="box"><b>RANKS:</b> '+ranks().map(r=>'<span class="'+(r.ok?'ok':'dim')+'">'+(r.ok?'[x] ':'[ ] ')+r.n+'</span>').join(' &nbsp; ')+'</div><div class="grid">'+M.map((m,i)=>{const d=complete(m.id),s=ms(m.id);
     return '<div class="card '+(d?'done':'')+'"><h3>'+(i+1)+'. '+esc(m.title)+'</h3><div class="dim">'+m.tag+'</div><p>'+(d?'<span class="ok">COMPLETE</span> '+pts(m.id)+'/100':s.flag?'Flag captured. Finish debrief.':'Not started')+'</p><button data-id="'+m.id+'">'+(d?'REVIEW':'OPEN')+'</button></div>'}).join('')+'</div><p class="noprint"><button id="rep">TEACHER REPORT</button></p>';
-  app.querySelectorAll('button[data-id]').forEach(b=>b.onclick=()=>go('mission',b.dataset.id));
+  app.querySelectorAll('button[data-id]').forEach(b=>b.onclick=()=>go('briefing',b.dataset.id));
   $('rep').onclick=()=>go('report');
+}
+
+function vBriefing(){
+  const m=M.find(x=>x.id===view.id),i=M.indexOf(m),b=m.briefing;
+  const sec=(t,arr)=>'<div class="box"><h3>'+t+'</h3>'+arr.map(p=>'<p>'+esc(p)+'</p>').join('')+'</div>';
+  app.innerHTML=topbar()+'<div class="row noprint"><button id="back">&larr; MISSION BOARD</button></div><h2>BRIEFING: MISSION '+(i+1)+'</h2><h3>'+esc(m.title)+'</h3><div class="dim">'+m.tag+'</div>'+sec('What is it?',b.what)+sec('Why does it matter?',b.why)+'<div class="box"><h3>Real-life example</h3>'+b.ex.map(p=>'<p>'+esc(p)+'</p>').join('')+(b.vis||'')+'</div><p class="noprint"><button id="startm">START MISSION</button></p>';
+  $('back').onclick=()=>go('hub');
+  $('startm').onclick=()=>go('mission',m.id);
 }
 function vMission(){
   const m=M.find(x=>x.id===view.id),i=M.indexOf(m);
@@ -272,7 +318,8 @@ function vMission(){
   $('hint').onclick=()=>{if(s.hints<2){s.hints++;save();hintUI()}};
   const after=()=>{
     const a=$('after');if(!s.flag){a.innerHTML='';return}
-    a.innerHTML='<div class="box"><h3>INTEL</h3><p>'+esc(m.intel)+'</p></div><div class="box"><h3>DEBRIEF (15 pts each)</h3>'+m.q.map((q,k)=>'<fieldset style="border:1px solid #39ff7a;margin:8px 0"><legend>Q'+(k+1)+'. '+esc(q.t)+'</legend>'+q.o.map((o,j)=>'<div><button data-q="'+k+'" data-o="'+j+'" '+(s.q[k]!==null?'disabled':'')+'>'+'ABC'[j]+') '+esc(o)+'</button></div>').join('')+'<div id="qf'+k+'"></div></fieldset>').join('')+'</div>';
+    const ih=(typeof m.intel==='string')?'<p>'+esc(m.intel)+'</p>':m.intel.p.map(p=>'<p>'+esc(p)+'</p>').join('')+'<p class="ok">Defender tip: '+esc(m.intel.tip)+'</p>';
+    a.innerHTML='<div class="box"><h3>INTEL</h3>'+ih+'</div><div class="box"><h3>DEBRIEF (15 pts each)</h3>'+m.q.map((q,k)=>'<fieldset style="border:1px solid #39ff7a;margin:8px 0"><legend>Q'+(k+1)+'. '+esc(q.t)+'</legend>'+q.o.map((o,j)=>'<div><button data-q="'+k+'" data-o="'+j+'" '+(s.q[k]!==null?'disabled':'')+'>'+'ABC'[j]+') '+esc(o)+'</button></div>').join('')+'<div id="qf'+k+'"></div></fieldset>').join('')+'</div>';
     a.querySelectorAll('button[data-q]').forEach(b=>b.onclick=()=>{const k=+b.dataset.q,j=+b.dataset.o;if(s.q[k]!==null)return;s.q[k]=(j===m.q[k].a);save();after();hintUI()});
     m.q.forEach((q,k)=>{if(s.q[k]!==null){const f=$('qf'+k);f.className=s.q[k]?'ok':'warn';f.textContent=(s.q[k]?'CORRECT! +15. ':'Not quite. ')+q.e}});
     if(complete(m.id))a.innerHTML+='<div class="box"><b class="ok">MISSION COMPLETE: '+pts(m.id)+'/100</b></div>';

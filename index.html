@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' data: blob:; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src https://script.google.com https://script.googleusercontent.com; form-action 'none'">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="QuickGrade">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#1b2a4a">
+<meta name="referrer" content="no-referrer">
+<link rel="apple-touch-icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAIAAACyr5FlAAADLklEQVR42u3cvVEkMRCAUe0UWUAEkMniEwFhXQTnQyZkQCAY1DlX/O6MpO7W+yxqHUB6qxnNIk7Xt+cmfdRmCASH4BAcgkNwCA7BITgEh+CQ4BAcgkNwCA7BITgEh+AQHBIcgkNwCA7BITgEh+AQHIJDgkNwCA7BITgEh+AQHKrS1ZTv+vryZOh/283d/eDveBr5T2qZyKVkIyNdw0ZyxMqBRdIlZCPDEjIHBxmpfdjKagYOy0b2xaPXDem3P/H4XXttAT3Gc8JDMCwuHrTBi/FGhr3rUBzuNmrceWyF4Vs8bGUFh+AQHIJDcAgOwaH+PT4/wKFPZcT3AcfMNSO4DzgmX00i+4Bj/n1GWB9whLgDjekDjih7k4A+4LC/hSPJlIfyAUe4xSCODzjCXSb+nP/CQUZoGXCQAQcZcJABBxlwrCEjcnBMlhF22YCDDDjIgIMMONKXQgYcNq5wkAEHGXCQAQcZcJABx8yHCmQUxzH3fOmCMtLgmHu+tN7HrXVwzD1fWvsBeW4cc8+XriwjOo6550sXlxEaR9LzpWVkxMXx81l/fH7oQWTN7UkCHNOPEJIRFMfF03yUDzLi4tgzyvt9kBH9sjLLBxk5bkjH+yAj01Z2pA8ykuEY5oOMlDgG+Fj2Q7UKON59XEyk0wP4FZaNlujvOQ73QUYdHMf6IKMajqN8kFETx04fe24/V5PRkv71+fhHZAvKaHmPJoycrTVltNTnVsbM2bIyWvZDTb1nbmUZrcCJt37zt7iMVuM4ZI9ZJKOVOSt77FySUQrHgTNKRkEcbd9HdCqOY/9bn63iOC6eYzKWwPHFTP/2dThW8fH+ymevayEc/836T77WQji+XS3IWBqH+ww4BIfgEByC41+vL09GPNEYdsFxc3dvFgfXY8y3wvAtGzu7mvUbWl3iv6lO17dni4RryujLirUhtQxbWc3DYfHIu2yMWDn4yDu2HW9I3Z9mf8ttxX4fMlKuHFaRdO+uOThktyI4BIfgkOAQHIJDcAgOwSE4BIfgEByCwxAIDsEhOASH4BAcgkNwCA7BIcEhOASH4BAcgkNwCA7BITgkOASH4FCH3gAgY1Xu40IT8wAAAABJRU5ErkJggg==">
+<link rel="icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAIAAACyr5FlAAADLklEQVR42u3cvVEkMRCAUe0UWUAEkMniEwFhXQTnQyZkQCAY1DlX/O6MpO7W+yxqHUB6qxnNIk7Xt+cmfdRmCASH4BAcgkNwCA7BITgEh+CQ4BAcgkNwCA7BITgEh+AQHBIcgkNwCA7BITgEh+AQHIJDgkNwCA7BITgEh+AQHKrS1ZTv+vryZOh/283d/eDveBr5T2qZyKVkIyNdw0ZyxMqBRdIlZCPDEjIHBxmpfdjKagYOy0b2xaPXDem3P/H4XXttAT3Gc8JDMCwuHrTBi/FGhr3rUBzuNmrceWyF4Vs8bGUFh+AQHIJDcAgOwaH+PT4/wKFPZcT3AcfMNSO4DzgmX00i+4Bj/n1GWB9whLgDjekDjih7k4A+4LC/hSPJlIfyAUe4xSCODzjCXSb+nP/CQUZoGXCQAQcZcJABBxlwrCEjcnBMlhF22YCDDDjIgIMMONKXQgYcNq5wkAEHGXCQAQcZcJABx8yHCmQUxzH3fOmCMtLgmHu+tN7HrXVwzD1fWvsBeW4cc8+XriwjOo6550sXlxEaR9LzpWVkxMXx81l/fH7oQWTN7UkCHNOPEJIRFMfF03yUDzLi4tgzyvt9kBH9sjLLBxk5bkjH+yAj01Z2pA8ykuEY5oOMlDgG+Fj2Q7UKON59XEyk0wP4FZaNlujvOQ73QUYdHMf6IKMajqN8kFETx04fe24/V5PRkv71+fhHZAvKaHmPJoycrTVltNTnVsbM2bIyWvZDTb1nbmUZrcCJt37zt7iMVuM4ZI9ZJKOVOSt77FySUQrHgTNKRkEcbd9HdCqOY/9bn63iOC6eYzKWwPHFTP/2dThW8fH+ymevayEc/836T77WQji+XS3IWBqH+ww4BIfgEByC41+vL09GPNEYdsFxc3dvFgfXY8y3wvAtGzu7mvUbWl3iv6lO17dni4RryujLirUhtQxbWc3DYfHIu2yMWDn4yDu2HW9I3Z9mf8ttxX4fMlKuHFaRdO+uOThktyI4BIfgkOAQHIJDcAgOwSE4BIfgEByCwxAIDsEhOASH4BAcgkNwCA7BIcEhOASH4BAcgkNwCA7BITgkOASH4FCH3gAgY1Xu40IT8wAAAABJRU5ErkJggg==">
+<title>QuickGrade</title>
+<style>
+:root{--navy:#1b2a4a;--ink:#1a1a1a;--muted:#4a5568;--line:#c7ced9;--bg:#f4f6f9;--card:#fff;
+--meets:#1e6b34;--almost:#8a4b00;--notyet:#a11d1d;--focus:#0b5fff}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-text-size-adjust:100%}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+header{position:sticky;top:0;z-index:5;background:var(--navy);color:#fff;padding:calc(8px + env(safe-area-inset-top)) 12px 8px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+header h1{font-size:20px;margin:0 8px 0 0}
+header select{min-height:48px;border-radius:10px;border:0;padding:0 12px;background:#fff;color:var(--navy);font-weight:600;max-width:100%}
+.hbtn{min-height:48px;min-width:48px;padding:0 14px;border-radius:10px;border:2px solid #fff;background:transparent;color:#fff;font-weight:600}
+.hbtn[aria-current="page"]{background:#fff;color:var(--navy)}
+.hbtn:disabled{opacity:.55}
+.spacer{flex:1}
+main{padding:14px 14px 90px;max-width:1100px;margin:0 auto}
+.note{font-size:14px;color:var(--muted);text-align:center;margin:18px 0 0}
+.note b{color:var(--ink)}
+h2{font-size:22px;margin:4px 0 12px;color:var(--navy)}
+h3{font-size:18px;margin:18px 0 8px;color:var(--navy)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px}
+.tile{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:12px;text-align:left;min-height:128px;display:flex;flex-direction:column;gap:4px}
+.tile .num{font-size:22px;font-weight:700;color:var(--navy)}
+.tile .names{font-size:15px;color:var(--ink);min-height:20px}
+.tile.empty{background:#eef1f5;border-style:dashed}
+.tile.empty .names{color:var(--muted)}
+.stats{font-size:14px;color:var(--muted)}
+.stats b{color:var(--ink)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:12px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.btn{min-height:48px;padding:0 16px;border-radius:10px;border:2px solid var(--navy);background:#fff;color:var(--navy);font-weight:600}
+.btn.primary{background:var(--navy);color:#fff}
+.btn.danger{border-color:var(--notyet);color:var(--notyet)}
+.btn.small{min-height:44px;padding:0 12px;font-size:15px}
+input[type=text],input[type=number],input[type=date],select.field{min-height:48px;border:2px solid #8792a3;border-radius:10px;padding:0 12px;background:#fff;max-width:100%}
+input[type=checkbox]{width:28px;height:28px;accent-color:var(--navy)}
+label.chk{display:flex;align-items:center;gap:10px;min-height:48px}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{border:2px solid var(--navy);border-radius:12px;background:#fff;padding:8px 12px;min-height:48px;text-align:left}
+.chip .n{font-weight:700}
+.chip .s{display:block;font-size:13px;color:var(--muted)}
+.chip.absent{border-style:dashed;background:#eef1f5}
+.item{border-top:1px solid var(--line);padding:12px 0}
+.item:first-child{border-top:0}
+.ihead{display:flex;justify-content:space-between;gap:8px;align-items:baseline;flex-wrap:wrap;margin-bottom:8px}
+.ilabel{font-weight:700;font-size:18px}
+.badge{display:inline-block;font-size:13px;font-weight:700;border:1.5px solid var(--navy);color:var(--navy);border-radius:6px;padding:0 6px;margin-left:6px;vertical-align:2px}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.seg button,.tog{min-height:56px;border-radius:12px;border:2px solid var(--line);background:#fff;font-weight:700;font-size:17px;padding:4px 6px}
+.seg button small,.tog small{display:block;font-weight:500;font-size:13px}
+.seg .m[aria-pressed=true]{background:var(--meets);border-color:var(--meets);color:#fff}
+.seg .a[aria-pressed=true]{background:var(--almost);border-color:var(--almost);color:#fff}
+.seg .x[aria-pressed=true]{background:var(--notyet);border-color:var(--notyet);color:#fff}
+.seg .m{color:var(--meets)}.seg .a{color:var(--almost)}.seg .x{color:var(--notyet)}
+.tog{width:100%;color:var(--navy)}
+.tog[aria-pressed=true]{background:var(--meets);border-color:var(--meets);color:#fff}
+.indiv{margin-top:10px;padding-left:12px;border-left:4px solid var(--line)}
+.indiv .who{font-weight:600;margin:8px 0 4px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.linkbtn{background:none;border:0;color:var(--focus);text-decoration:underline;min-height:44px;padding:0 4px;font-size:15px}
+table{border-collapse:collapse;width:100%;background:#fff}
+th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;font-size:15px}
+th{background:#e8ecf2;color:var(--navy)}
+td.num,th.num{text-align:right}
+.tablewrap{overflow-x:auto}
+#toast{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--navy);color:#fff;border-radius:12px;padding:6px 6px 6px 16px;display:none;align-items:center;gap:12px;z-index:20;box-shadow:0 4px 14px rgba(0,0,0,.25)}
+#toast.show{display:flex}
+#toast button{min-height:48px;border-radius:10px;border:2px solid #fff;background:#fff;color:var(--navy);font-weight:700;padding:0 16px}
+dialog{border:0;border-radius:16px;padding:18px;max-width:460px;width:92vw}
+dialog::backdrop{background:rgba(0,0,0,.45)}
+.tpl{display:grid;grid-template-columns:1fr 120px 90px 80px auto;gap:8px;align-items:center;border-top:1px solid var(--line);padding:8px 0}
+.tpl .ctl{display:flex;gap:4px}
+@media (max-width:700px){.tpl{grid-template-columns:1fr 1fr}.tpl input[type=text]{grid-column:1/-1}}
+.warn{background:#fff4d6;border:2px solid #8a4b00;border-radius:12px;padding:10px 12px;margin-bottom:12px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+</style>
+</head>
+<body>
+<header>
+  <h1>QuickGrade</h1>
+  <label class="sr" for="classPick">Class</label>
+  <select id="classPick" data-chg="pickClass"></select>
+  <span class="spacer"></span>
+  <button class="hbtn" data-act="nav" data-view="class" id="navStations">Stations</button>
+  <button class="hbtn" data-act="nav" data-view="summary" id="navSummary">Summary</button>
+  <button class="hbtn" data-act="nav" data-view="settings" id="navSettings">Setup</button>
+  <button class="hbtn" data-act="undo" id="undoBtn" aria-label="Undo last change">Undo</button>
+</header>
+<main id="app" tabindex="-1"></main>
+<div id="toast" role="status" aria-live="polite"><span id="toastMsg"></span><button data-act="undo">Undo</button></div>
+<dialog id="dlg" aria-labelledby="dlgTitle"></dialog>
+<input type="file" id="importFile" accept="application/json,.json" class="sr" aria-hidden="true" tabindex="-1">
+<script>
+'use strict';
+const KEY='quickgrade.v1';
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-4);
+const dstr=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const today=()=>window.QG_TODAY||dstr(new Date());
+const pdate=s=>{const[a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c)};
+const nice=s=>pdate(s).toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'});
+const RLAB=['','Not yet','Almost','Meets'];
+
+function rub(label,level){return{id:uid(),type:'rubric',label,level:level||0}}
+function chk(label,points,level){return{id:uid(),type:'check',label,points,level:level||0}}
+function mkClass(name,section,note,template,word){return{id:uid(),name,section,note:note||'',stationWord:word||'Pi',stationCount:12,reachedOnly:false,template,excluded:{},stations:{},credits:[]}}
+function tpl6(){return[rub('Plan to game'),rub('Game works'),rub('Win / lose / restart'),rub('Test and fix'),rub('Explain-It check')]}
+function tpl7(){return[chk('Level 1 checkpoint',10,1),chk('Level 2 checkpoint',10,2),rub('Level 3: my own game works',3),rub('Test and fix'),rub('Explain-It check')]}
+function tpl8(){return[rub('Clean HTML (Level 1)',1),rub('Content and menu (Level 2)',2),rub('CSS theme (Level 3)',3),rub('Test and fix'),rub('Explain-It check')]}
+function defaults(){
+  const c=[mkClass('6th Grade','Sec 1','',tpl6()),mkClass('6th Grade','Sec 2','',tpl6()),
+    mkClass('7th Grade','Sec 1','',tpl7()),mkClass('7th Grade','Sec 2','',tpl7()),
+    mkClass('8th Grade','Sec 1','5th period',tpl8()),mkClass('8th Grade','Sec 2','6th period',tpl8())];
+  return{version:1,settings:{start:'2026-12-01',target:2,pts:{meets:20,almost:15,notyet:5},days:[1,2,3,4,5],mode:'weekdays',lastBackup:null},
+    classes:c,undo:[],ui:{classId:c[0].id,view:'class',station:null}};
+}
+let S;
+function load(){try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){S=null}
+  if(!S||!Array.isArray(S.classes)||!S.classes.length)S=defaults();
+  S.undo=S.undo||[];S.ui=S.ui||{view:'class'};S.sync=Object.assign({on:false,url:'',key:'',outbox:[],last:null,err:null},S.sync||{});
+  if(!S.classes.find(c=>c.id===S.ui.classId))S.ui.classId=S.classes[0].id;}
+function store(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){alert('Could not save on this iPad (storage full or blocked). Export a backup now.')}}
+function save(){store();if(S.sync&&S.sync.on)scheduleSync()}
+const C=()=>S.classes.find(c=>c.id===S.ui.classId);
+const cname=c=>c.name+' · '+c.section+(c.note?' ('+c.note+')':'');
+function stn(c,n){return c.stations[n]||(c.stations[n]={students:[],adhoc:[],marks:{}})}
+function items(c,st){return c.template.concat(st?st.adhoc:[])}
+function findItem(c,st,id){return items(c,st).find(i=>i.id===id)}
+function eff(st,it,sid){const m=st.marks[it.id];if(!m)return 0;if(sid&&m.s&&m.s[sid]!=null)return m.s[sid];return m.g||0}
+function hasOverride(st,it,sid){const m=st.marks[it.id];return !!(m&&m.s&&m.s[sid]!=null)}
+function pts(it,v){if(!v)return 0;if(it.type==='rubric'){const p=S.settings.pts;return[0,p.notyet,p.almost,p.meets][v]}return +it.points||0}
+function maxPts(it){return it.type==='rubric'?S.settings.pts.meets:(+it.points||0)}
+
+/* ---------- grade math ---------- */
+function project(c,st,sid){
+  let reached=1;
+  if(c.reachedOnly)c.template.forEach(it=>{if(it.level&&eff(st,it,sid)>0)reached=Math.max(reached,it.level)});
+  let e=0,p=0;
+  c.template.forEach(it=>{if(c.reachedOnly&&it.level&&it.level>reached)return;e+=pts(it,eff(st,it,sid));p+=maxPts(it)});
+  st.adhoc.forEach(it=>{e+=pts(it,eff(st,it,sid))}); // quick tasks = bonus points only
+  return{e,p,pct:p?Math.round(e/p*100):null};
+}
+function creditDays(c){const s=new Set();c.credits.forEach(k=>s.add(k.d));return s}
+function dayCounts(c,d,cd,t){
+  if(c.excluded[d])return false;
+  if(S.settings.mode==='graded')return cd.has(d);
+  if(!S.settings.days.includes(pdate(d).getDay()))return false;
+  return d<t||cd.has(d); // today counts once you record a check in this class today
+}
+function countedDays(c,stu){
+  const t=today(),cd=creditDays(c);let start=S.settings.start;
+  if(stu&&stu.since&&stu.since>start)start=stu.since;
+  const out=[];for(let d=pdate(start);dstr(d)<=t;d.setDate(d.getDate()+1)){const ds=dstr(d);
+    if(dayCounts(c,ds,cd,t)&&!(stu&&stu.absent&&stu.absent[ds]))out.push(ds)}
+  return out;
+}
+function particip(c,stu){
+  const days=countedDays(c,stu).length,t=today();let start=S.settings.start;
+  if(stu.since&&stu.since>start)start=stu.since;
+  const n=c.credits.filter(k=>k.sid===stu.id&&k.d>=start&&k.d<=t).length;
+  const td=c.credits.filter(k=>k.sid===stu.id&&k.d===t).length;
+  if(!days)return{pct:null,n,days,avg:null,td};
+  const avg=n/days;return{pct:Math.round(Math.min(avg/(+S.settings.target||2),1)*100),n,days,avg,td};
+}
+function avg(a){a=a.filter(x=>x!=null);return a.length?Math.round(a.reduce((x,y)=>x+y,0)/a.length):null}
+const fmt=p=>p==null?'—':p+'%';
+
+/* ---------- marking ---------- */
+function setMark(n,itemId,sid,v){
+  const c=C(),st=stn(c,n),m=st.marks[itemId]||(st.marks[itemId]={g:0,s:{}});m.s=m.s||{};
+  const it=findItem(c,st,itemId),before=JSON.parse(JSON.stringify(m));
+  const who=sid?st.students.filter(s=>s.id===sid):st.students;
+  const b={};who.forEach(s=>b[s.id]=eff(st,it,s.id));
+  if(sid){if(v===null)delete m.s[sid];else m.s[sid]=v}else m.g=v;
+  const t=today(),ts=Date.now(),added=[],removed=[];
+  who.forEach(s=>{const a=eff(st,it,s.id);
+    if(a>b[s.id]){const k={id:uid(),d:t,ts,sid:s.id,st:n,item:itemId,v:a};c.credits.push(k);added.push(k.id)}
+    else if(a===0&&b[s.id]>0){c.credits=c.credits.filter(k=>{if(k.sid===s.id&&k.item===itemId){removed.push(k);return false}return true})}
+    if(a!==b[s.id])queueEv(c,n,it,s,a,a>b[s.id])});
+  S.undo.push({cid:c.id,n,itemId,before,added,removed});if(S.undo.length>40)S.undo.shift();
+  save();render();
+  toast(it.label+': '+(it.type==='rubric'?(v?RLAB[v]:'cleared'):(v?'done':'not done'))+(sid?' ('+st.students.find(s=>s.id===sid).name+')':'')+(added.length?' · +'+added.length+' new':''));
+}
+function undo(){
+  const u=S.undo.pop();if(!u){toast('Nothing to undo');return}
+  const c=S.classes.find(x=>x.id===u.cid);if(c){const st=stn(c,u.n),it=findItem(c,st,u.itemId),b={};if(it)st.students.forEach(s=>b[s.id]=eff(st,it,s.id));st.marks[u.itemId]=u.before;
+    c.credits=c.credits.filter(k=>!u.added.includes(k.id)).concat(u.removed);
+    if(it)st.students.forEach(s=>{const a=eff(st,it,s.id);if(a!==b[s.id])queueEv(c,u.n,it,s,a,false,'Undo: ')})}
+  save();render();toast('Undone',true);
+}
+let tt;function toast(msg,noUndo){const el=$('#toast');$('#toastMsg').textContent=msg;el.querySelector('button').style.display=noUndo?'none':'';el.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>el.classList.remove('show'),4000)}
+
+/* ---------- views ---------- */
+function render(){
+  const c=C();
+  $('#classPick').innerHTML=S.classes.map(x=>`<option value="${x.id}"${x.id===c.id?' selected':''}>${esc(cname(x))}</option>`).join('');
+  ['class','summary','settings'].forEach(v=>{const b=$('#nav'+{class:'Stations',summary:'Summary',settings:'Settings'}[v]);
+    if(S.ui.view===v||(v==='class'&&S.ui.view==='station'))b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
+  $('#undoBtn').disabled=!S.undo.length;
+  const v=S.ui.view;
+  $('#app').innerHTML=(v==='station'?vStation(c):v==='summary'?vSummary(c):v==='settings'?vSettings(c):vClass(c))+footer();
+}
+function footer(){
+  const lb=S.settings.lastBackup,old=!lb||(Date.now()-lb>7*864e5);
+  if(S.sync.on)return `<p class="note"><b>Saved on this iPad and synced to your Google Sheet.</b> <span data-syncline>${esc(syncStatus())}</span> Export a backup now and then (Setup → Backup).</p>`;
+  return `<p class="note"><b>Saved only on this iPad.</b> Nothing is uploaded. Export a backup regularly (Setup → Backup).${lb?' Last backup: '+esc(new Date(lb).toLocaleDateString())+'.':''}${old&&hasData()?' <b>Backup due.</b>':''}</p>`;
+}
+function hasData(){return S.classes.some(c=>Object.values(c.stations).some(s=>s.students.length))}
+function vClass(c){
+  let h=`<h2>${esc(cname(c))}</h2><div class="grid">`;
+  for(let n=1;n<=c.stationCount;n++){const st=c.stations[n];const ss=st?st.students:[];
+    if(!ss.length){h+=`<button class="tile empty" data-act="open" data-n="${n}"><span class="num">${esc(c.stationWord)} ${n}</span><span class="names">Empty · tap to add</span></button>`;continue}
+    const pr=avg(ss.map(s=>project(c,st,s.id).pct)),pa=avg(ss.map(s=>particip(c,s).pct)),td=ss.reduce((x,s)=>x+particip(c,s).td,0);
+    h+=`<button class="tile" data-act="open" data-n="${n}"><span class="num">${esc(c.stationWord)} ${n}</span><span class="names">${ss.map(s=>esc(s.name)).join(', ')}</span>
+    <span class="stats">Project <b>${fmt(pr)}</b></span><span class="stats">Participation <b>${fmt(pa)}</b></span><span class="stats">New today <b>${td}</b></span></button>`}
+  return h+'</div>';
+}
+function ctl(n,it,v,sid){
+  const sa=sid?` data-sid="${sid}"`:'',P=S.settings.pts;
+  if(it.type==='rubric'){const b=(lv,cls,lab,p)=>`<button class="${cls}" aria-pressed="${v===lv}" data-act="mark" data-n="${n}" data-item="${it.id}"${sa} data-v="${lv}">${v===lv?'✓ ':''}${lab}<small>${p} pts</small></button>`;
+    return `<div class="seg" role="group" aria-label="${esc(it.label)}">${b(3,'m','Meets',P.meets)}${b(2,'a','Almost',P.almost)}${b(1,'x','Not yet',P.notyet)}</div>`}
+  return `<button class="tog" aria-pressed="${v===1}" data-act="mark" data-n="${n}" data-item="${it.id}"${sa} data-v="1">${v===1?'✓ Done':'Mark done'}<small>${+it.points||0} pts${it.adhoc?' (bonus)':''}</small></button>`;
+}
+let expanded={};
+function vStation(c){
+  const n=S.ui.station,st=stn(c,n),ss=st.students;
+  let h=`<div class="row" style="justify-content:space-between"><button class="btn small" data-act="nav" data-view="class">← All stations</button>
+  <div class="row"><button class="btn small" data-act="open" data-n="${n>1?n-1:c.stationCount}" aria-label="Previous station">‹ Prev</button><button class="btn small" data-act="open" data-n="${n<c.stationCount?n+1:1}" aria-label="Next station">Next ›</button></div></div>
+  <h2 style="margin-top:12px">${esc(c.stationWord)} ${n} <span style="font-weight:500;font-size:16px;color:var(--muted)">${esc(cname(c))}</span></h2>
+  <div class="card"><div class="chips">`;
+  const t=today();
+  ss.forEach(s=>{const pr=project(c,st,s.id),pa=particip(c,s);const ab=s.absent&&s.absent[t];
+    h+=`<button class="chip${ab?' absent':''}" data-act="student" data-sid="${s.id}"><span class="n">${esc(s.name)}${ab?' · absent today':''}</span><span class="s">Project ${fmt(pr.pct)} (${pr.e}/${pr.p}) · Part. ${fmt(pa.pct)} · +${pa.td} today</span></button>`});
+  if(!ss.length)h+=`<span class="stats">No students yet. Add 1–4 below (names or initials).</span>`;
+  h+=`</div><form class="row" data-form="addStudent" style="margin-top:10px"><label class="sr" for="newStu">Student name or initials</label><input type="text" id="newStu" placeholder="Name or initials (comma for several)" autocomplete="off" autocapitalize="words" style="flex:1;min-width:200px"><button class="btn primary">Add</button></form></div>`;
+  h+=`<div class="card">`;
+  c.template.forEach(it=>h+=itemBlock(c,st,n,it));
+  if(!c.template.length)h+=`<p class="stats">No checklist items. Add them in Setup.</p>`;
+  h+=`</div><div class="card"><h3 style="margin-top:0">Quick tasks for this station</h3>`;
+  st.adhoc.forEach(it=>h+=itemBlock(c,st,n,it));
+  h+=`<form class="row" data-form="addTask"><label class="sr" for="newTask">Quick task</label><input type="text" id="newTask" placeholder="e.g. Added sound effect" style="flex:1;min-width:180px" autocomplete="off"><label class="sr" for="newTaskPts">Bonus points</label><input type="number" id="newTaskPts" value="0" min="0" style="width:90px" inputmode="numeric"><button class="btn">Add task</button></form>
+  <p class="stats">Quick tasks count as new checks for participation. Points are bonus (they don't raise points possible).</p></div>`;
+  return h;
+}
+function itemBlock(c,st,n,it){
+  const ss=st.students,v=eff(st,it,null),diff=ss.filter(s=>hasOverride(st,it,s.id)).length;
+  let h=`<div class="item"><div class="ihead"><span class="ilabel">${esc(it.label)}${it.level?`<span class="badge">L${it.level}</span>`:''}</span>
+  <span>${ss.length>1||diff?`<button class="linkbtn" data-act="expand" data-item="${it.id}" aria-expanded="${!!expanded[it.id]}">${expanded[it.id]?'Hide students':'Mark each student'}${diff?' ('+diff+' different)':''}</button>`:''}${it.adhoc?`<button class="linkbtn" data-act="delTask" data-item="${it.id}">Remove</button>`:''}</span></div>
+  ${ctl(n,it,v,null)}`;
+  if(expanded[it.id]&&ss.length){h+=`<div class="indiv">`;ss.forEach(s=>{const o=hasOverride(st,it,s.id);
+    h+=`<div class="who"><span>${esc(s.name)}${o?'':' <span class="stats">(same as group)</span>'}</span>${o?`<button class="linkbtn" data-act="mark" data-n="${n}" data-item="${it.id}" data-sid="${s.id}" data-v="same">Use group mark</button>`:''}</div>${ctl(n,it,eff(st,it,s.id),s.id)}`});h+='</div>'}
+  return h+'</div>';
+}
+function vSummary(c){
+  let rows='',all=[];
+  for(let n=1;n<=c.stationCount;n++){const st=c.stations[n];if(!st)continue;
+    st.students.forEach(s=>{const pr=project(c,st,s.id),pa=particip(c,s);all.push([pr.pct,pa.pct]);
+      rows+=`<tr><td>${esc(c.stationWord)} ${n}</td><th scope="row">${esc(s.name)}</th><td class="num">${fmt(pr.pct)}</td><td class="num">${pr.e}/${pr.p}</td><td class="num">${fmt(pa.pct)}</td><td class="num">${pa.n}</td><td class="num">${pa.days}</td><td class="num">${pa.avg==null?'—':pa.avg.toFixed(1)}</td><td class="num">${pa.td}</td></tr>`})}
+  const days=countedDays(c,null);
+  return `<h2>Summary · ${esc(cname(c))}</h2>
+  <p class="stats">Class days counted so far: <b>${days.length}</b>${days.length?' ('+days.map(nice).join(', ')+')':''}. Target: <b>${esc(S.settings.target)}</b> new checks a day for full participation.</p>
+  ${all.length?`<div class="tablewrap"><table><caption class="sr">Grades for ${esc(cname(c))}</caption><thead><tr><th>Station</th><th>Student</th><th class="num">Project</th><th class="num">Points</th><th class="num">Participation</th><th class="num">New checks</th><th class="num">Class days</th><th class="num">Avg / day</th><th class="num">Today</th></tr></thead><tbody>${rows}</tbody>
+  <tfoot><tr><th colspan="2" scope="row">Class average</th><td class="num">${fmt(avg(all.map(a=>a[0])))}</td><td></td><td class="num">${fmt(avg(all.map(a=>a[1])))}</td><td colspan="4"></td></tr></tfoot></table></div>`:'<p>No students in this class yet.</p>'}
+  <div class="row" style="margin-top:12px"><button class="btn" data-act="csv">Export all classes (CSV)</button></div>`;
+}
+function vSettings(c){
+  const s=S.settings,wd=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+  let h=`<h2>Setup</h2><div class="card"><h3 style="margin-top:0">This class: ${esc(cname(c))}</h3>
+  <div class="row"><label>Name<br><input type="text" data-chg="cls" data-f="name" value="${esc(c.name)}"></label>
+  <label>Section<br><input type="text" data-chg="cls" data-f="section" value="${esc(c.section)}" style="width:120px"></label>
+  <label>Note<br><input type="text" data-chg="cls" data-f="note" value="${esc(c.note)}" style="width:150px"></label></div>
+  <div class="row" style="margin-top:8px"><label>Station word<br><input type="text" data-chg="cls" data-f="stationWord" value="${esc(c.stationWord)}" style="width:120px"></label>
+  <label>Number of stations<br><input type="number" min="1" max="40" inputmode="numeric" data-chg="cls" data-f="stationCount" value="${c.stationCount}" style="width:110px"></label></div>
+  <label class="chk"><input type="checkbox" data-chg="cls" data-f="reachedOnly"${c.reachedOnly?' checked':''}> Grade only the Levels a student has reached (L1, L2, L3 tags)</label>
+  <h3>Checklist items</h3><p class="stats">Rubric rows score Meets / Almost / Not yet. Tasks are done or not done, worth the points you set. Level is optional (0 = always graded).</p>`;
+  c.template.forEach((it,i)=>{h+=`<div class="tpl"><label class="sr" for="tl${i}">Item ${i+1} name</label><input type="text" id="tl${i}" data-chg="tpl" data-i="${i}" data-f="label" value="${esc(it.label)}">
+    <label class="sr" for="tt${i}">Type</label><select class="field" id="tt${i}" data-chg="tpl" data-i="${i}" data-f="type"><option value="rubric"${it.type==='rubric'?' selected':''}>Rubric row</option><option value="check"${it.type==='check'?' selected':''}>Task</option></select>
+    ${it.type==='check'?`<label class="sr" for="tp${i}">Points</label><input type="number" id="tp${i}" min="0" inputmode="numeric" data-chg="tpl" data-i="${i}" data-f="points" value="${+it.points||0}" title="Points">`:`<span class="stats">${s.pts.meets} max</span>`}
+    <label><span class="sr">Level</span><input type="number" min="0" max="9" inputmode="numeric" data-chg="tpl" data-i="${i}" data-f="level" value="${it.level||0}" style="width:70px" aria-label="Level for ${esc(it.label)}"></label>
+    <span class="ctl"><button class="btn small" data-act="tplMove" data-i="${i}" data-d="-1" aria-label="Move ${esc(it.label)} up">↑</button><button class="btn small" data-act="tplMove" data-i="${i}" data-d="1" aria-label="Move ${esc(it.label)} down">↓</button><button class="btn small danger" data-act="tplDel" data-i="${i}" aria-label="Remove ${esc(it.label)}">✕</button></span></div>`});
+  h+=`<div class="row" style="margin-top:8px"><button class="btn small" data-act="tplAdd" data-t="rubric">+ Rubric row</button><button class="btn small" data-act="tplAdd" data-t="check">+ Task</button><button class="btn small" data-act="tplCopy">Copy checklist to other section</button></div>
+  <h3>Days that don't count for this class</h3><p class="stats">Event days, sub days, field trips. Students are not penalized on these days. (Mark one student absent from their name on the station screen.)</p>
+  <div class="chips">${Object.keys(c.excluded).sort().map(d=>`<button class="chip" data-act="unexclude" data-d="${d}" aria-label="Count ${nice(d)} again">${nice(d)} ✕</button>`).join('')||'<span class="stats">None</span>'}</div>
+  <form class="row" data-form="exclude" style="margin-top:8px"><label class="sr" for="exDay">Date to skip</label><input type="date" id="exDay" value="${today()}"><button class="btn small">Skip this day</button><label class="chk"><input type="checkbox" id="exAll"> All classes</label></form>
+  <div class="row" style="margin-top:14px"><button class="btn small" data-act="addClass">+ Add class</button><button class="btn small danger" data-act="delClass">Delete this class</button></div></div>
+  <div class="card"><h3 style="margin-top:0">Participation (all classes)</h3>
+  <div class="row"><label>Start date<br><input type="date" data-chg="set" data-f="start" value="${esc(s.start)}"></label>
+  <label>New checks a day for full credit<br><input type="number" min="0.5" step="0.5" inputmode="decimal" data-chg="set" data-f="target" value="${esc(s.target)}" style="width:110px"></label></div>
+  <fieldset style="border:0;padding:0;margin:10px 0 0"><legend style="font-weight:600">Which days count</legend>
+  <label class="chk"><input type="radio" name="mode" data-chg="set" data-f="mode" value="weekdays"${s.mode==='weekdays'?' checked':''} style="width:26px;height:26px"> Every class weekday (today counts once you record a check in that class)</label>
+  <label class="chk"><input type="radio" name="mode" data-chg="set" data-f="mode" value="graded"${s.mode==='graded'?' checked':''} style="width:26px;height:26px"> Only days I recorded at least one check in that class</label></fieldset>
+  <div class="row">${[1,2,3,4,5,6,0].map(d=>`<label class="chk" style="margin-right:6px"><input type="checkbox" data-chg="wd" value="${d}"${s.days.includes(d)?' checked':''}> ${wd[d]}</label>`).join('')}</div>
+  <h3>Rubric points</h3><div class="row">${[['meets','Meets'],['almost','Almost'],['notyet','Not yet']].map(([k,l])=>`<label>${l}<br><input type="number" min="0" inputmode="numeric" data-chg="pts" data-f="${k}" value="${s.pts[k]}" style="width:100px"></label>`).join('')}</div></div>
+  <div class="card" id="syncCard"><h3 style="margin-top:0">Google Sheet sync</h3>
+  <p class="stats">Sends each change and a grade summary to a Google Sheet on your work account, using the Apps Script from the setup guide. When this is off, nothing leaves this iPad.</p>
+  <label class="chk"><input type="checkbox" data-chg="sync" data-f="on"${S.sync.on?' checked':''}> Sync to my Google Sheet</label>
+  <p><label>Web app URL (ends in /exec)<br><input type="text" data-chg="sync" data-f="url" value="${esc(S.sync.url)}" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off" autocapitalize="off" spellcheck="false" style="width:100%"></label></p>
+  <div class="row"><label style="flex:1;min-width:220px">Secret key (must match the script)<br><input type="text" data-chg="sync" data-f="key" value="${esc(S.sync.key)}" autocomplete="off" autocapitalize="off" spellcheck="false" style="width:100%"></label>
+  <button class="btn small" data-act="newKey" style="align-self:flex-end">Make new key</button><button class="btn small" data-act="copyKey" style="align-self:flex-end">Copy key</button></div>
+  <div class="row" style="margin-top:10px"><button class="btn" data-act="testSync">Test connection</button><button class="btn primary" data-act="syncNow">Sync now</button></div>
+  <p data-syncline role="status" aria-live="polite" style="font-weight:600;margin:10px 0 0">${esc(syncStatus())}</p></div>
+  <div class="card"><h3 style="margin-top:0">Backup</h3><p class="stats">Backups include the names you typed. Keep them on this iPad or on school-approved storage only.</p>
+  <div class="row"><button class="btn primary" data-act="exportJson">Export backup (JSON)</button><button class="btn" data-act="csv">Export grades (CSV)</button><button class="btn" data-act="import">Import backup</button><button class="btn danger" data-act="wipe">Erase all data</button></div></div>`;
+  return h;
+}
+
+/* ---------- student dialog ---------- */
+function studentDlg(sid){
+  const c=C(),st=stn(c,S.ui.station),s=st.students.find(x=>x.id===sid);if(!s)return;const t=today(),d=$('#dlg');
+  const opts=[];for(let n=1;n<=c.stationCount;n++)opts.push(`<option value="${n}"${n===S.ui.station?' selected':''}>${esc(c.stationWord)} ${n}</option>`);
+  d.innerHTML=`<h2 id="dlgTitle">${esc(s.name)}</h2>
+  <label class="chk"><input type="checkbox" id="dAbs"${s.absent&&s.absent[t]?' checked':''}> Absent today (today won't count against them)</label>
+  <p class="stats">Other absent days: ${Object.keys(s.absent||{}).filter(x=>x!==t).sort().map(nice).join(', ')||'none'}</p>
+  <div class="row"><label class="sr" for="dAbsDay">Mark absent on another date</label><input type="date" id="dAbsDay"><button class="btn small" id="dAbsAdd" type="button">Toggle absent on date</button></div>
+  <p><label>Name or initials<br><input type="text" id="dName" value="${esc(s.name)}" style="width:100%"></label></p>
+  <p><label>Move to<br><select class="field" id="dMove">${opts.join('')}</select></label></p>
+  <p class="stats">Counting participation from ${nice(s.since||S.settings.start)}.</p>
+  <div class="row" style="justify-content:space-between"><button class="btn danger" id="dDel" type="button">Remove student</button><button class="btn primary" id="dOk" type="button">Done</button></div>`;
+  d.showModal();
+  $('#dAbsAdd').onclick=()=>{const v=$('#dAbsDay').value;if(!v)return;s.absent=s.absent||{};if(s.absent[v])delete s.absent[v];else s.absent[v]=true;save();d.close();studentDlg(sid)};
+  $('#dDel').onclick=()=>{if(!confirm('Remove '+s.name+' from this station? Their checks stay in the log but no longer show.'))return;st.students=st.students.filter(x=>x.id!==sid);save();d.close();render()};
+  $('#dOk').onclick=()=>{s.absent=s.absent||{};if($('#dAbs').checked)s.absent[t]=true;else delete s.absent[t];
+    const nm=$('#dName').value.trim();if(nm)s.name=nm;const to=+$('#dMove').value;
+    if(to!==S.ui.station){st.students=st.students.filter(x=>x.id!==sid);stn(c,to).students.push(s)}
+    save();d.close();render()};
+}
+
+/* ---------- backup ---------- */
+function download(name,text,type){
+  const blob=new Blob([text],{type});const file=new File([blob],name,{type});
+  if(navigator.standalone&&navigator.canShare&&navigator.canShare({files:[file]})){navigator.share({files:[file]}).catch(()=>{});return}
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();
+  setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500);
+}
+function exportJson(){S.settings.lastBackup=Date.now();save();const o=Object.assign({},S,{undo:[]});download('quickgrade-backup-'+today()+'.json',JSON.stringify(o,null,1),'application/json');render()}
+function csv(){
+  const q=v=>{v=String(v==null?'':v);return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
+  const L=[['Class','Section','Station','Student','Project %','Points earned','Points possible','Participation %','New checks','Class days counted','Avg checks per day','Item marks'].join(',')];
+  S.classes.forEach(c=>{for(let n=1;n<=c.stationCount;n++){const st=c.stations[n];if(!st)continue;st.students.forEach(s=>{const pr=project(c,st,s.id),pa=particip(c,s);
+    const im=items(c,st).map(it=>{const v=eff(st,it,s.id);return it.label+': '+(it.type==='rubric'?(RLAB[v]||'-'):(v?'done':'-'))}).join('; ');
+    L.push([c.name,c.section,c.stationWord+' '+n,s.name,pr.pct==null?'':pr.pct,pr.e,pr.p,pa.pct==null?'':pa.pct,pa.n,pa.days,pa.avg==null?'':pa.avg.toFixed(2),im].map(q).join(','))})}});
+  download('quickgrade-grades-'+today()+'.csv',L.join('\r\n'),'text/csv');
+}
+$('#importFile').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();
+  r.onload=()=>{try{const o=JSON.parse(r.result);if(!o||!Array.isArray(o.classes)||!o.settings)throw 0;
+    if(!confirm('Replace everything on this iPad with this backup?'))return;o.undo=[];o.ui={classId:o.classes[0].id,view:'class'};S=o;save();render();toast('Backup imported',true)}
+    catch(x){alert('That file is not a QuickGrade backup.')}e.target.value=''};r.readAsText(f)});
+
+/* ---------- events ---------- */
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act,c=C();
+  if(a==='nav'){S.ui.view=b.dataset.view;save();render();window.scrollTo(0,0)}
+  else if(a==='open'){S.ui.view='station';S.ui.station=+b.dataset.n;expanded={};save();render();window.scrollTo(0,0)}
+  else if(a==='mark'){const st=stn(c,+b.dataset.n),it=findItem(c,st,b.dataset.item),sid=b.dataset.sid||null;
+    if(b.dataset.v==='same'){setMark(+b.dataset.n,it.id,sid,null);return}
+    const v=+b.dataset.v,cur=eff(st,it,sid);const nv=cur===v?0:v;setMark(+b.dataset.n,it.id,sid,nv)}
+  else if(a==='undo')undo();
+  else if(a==='expand'){expanded[b.dataset.item]=!expanded[b.dataset.item];render()}
+  else if(a==='student')studentDlg(b.dataset.sid);
+  else if(a==='delTask'){const st=stn(c,S.ui.station);if(!confirm('Remove this quick task? Its checks will be removed too.'))return;
+    st.adhoc=st.adhoc.filter(i=>i.id!==b.dataset.item);delete st.marks[b.dataset.item];c.credits=c.credits.filter(k=>k.item!==b.dataset.item);S.undo=S.undo.filter(u=>u.itemId!==b.dataset.item);save();render()}
+  else if(a==='tplAdd'){c.template.push(b.dataset.t==='rubric'?rub('New rubric row'):chk('New task',10));save();render()}
+  else if(a==='tplDel'){const i=+b.dataset.i;if(!confirm('Remove "'+c.template[i].label+'" from every station in this class?'))return;c.template.splice(i,1);save();render()}
+  else if(a==='tplMove'){const i=+b.dataset.i,j=i+ +b.dataset.d;if(j<0||j>=c.template.length)return;const t=c.template;[t[i],t[j]]=[t[j],t[i]];save();render()}
+  else if(a==='tplCopy'){const others=S.classes.filter(x=>x!==c&&x.name===c.name);if(!others.length){alert('No other section named '+c.name+'.');return}
+    if(!confirm('Copy this checklist to '+others.map(cname).join(', ')+'? Their current marks on old items will no longer show.'))return;
+    others.forEach(o=>o.template=c.template.map(it=>Object.assign({},it,{id:uid()})));save();toast('Checklist copied',true)}
+  else if(a==='unexclude'){delete c.excluded[b.dataset.d];save();render()}
+  else if(a==='addClass'){const nm=prompt('Class name (e.g. 7th Grade)');if(!nm)return;const sec=prompt('Section (e.g. Sec 3)')||'';const nc=mkClass(nm.trim(),sec.trim(),'',[]);S.classes.push(nc);S.ui.classId=nc.id;save();render()}
+  else if(a==='delClass'){if(S.classes.length<2){alert('Keep at least one class.');return}if(!confirm('Delete '+cname(c)+' and all its stations and checks? Export a backup first if unsure.'))return;
+    S.classes=S.classes.filter(x=>x!==c);S.ui.classId=S.classes[0].id;S.undo=S.undo.filter(u=>u.cid!==c.id);save();render()}
+  else if(a==='exportJson')exportJson();
+  else if(a==='newKey'){if(S.sync.key&&!confirm('Make a new key? You will need to paste it into the script again.'))return;S.sync.key=newKey();store();render()}
+  else if(a==='copyKey'){if(!S.sync.key)return;(navigator.clipboard?navigator.clipboard.writeText(S.sync.key):Promise.reject()).then(()=>toast('Key copied',true),()=>toast('Select the key and copy it',true))}
+  else if(a==='testSync')syncNow(true);
+  else if(a==='syncNow')syncNow(false);
+  else if(a==='csv')csv();
+  else if(a==='import')$('#importFile').click();
+  else if(a==='wipe'){if(!confirm('Erase ALL classes, students, and checks on this iPad?'))return;if(!confirm('Are you sure? This cannot be undone.'))return;localStorage.removeItem(KEY);load();render()}
+});
+document.addEventListener('submit',e=>{e.preventDefault();const f=e.target.dataset.form,c=C();
+  if(f==='addStudent'){const st=stn(c,S.ui.station),inp=$('#newStu');const names=inp.value.split(',').map(x=>x.trim()).filter(Boolean);
+    names.forEach(nm=>st.students.push({id:uid(),name:nm,since:today()>S.settings.start?today():S.settings.start,absent:{}}));
+    if(st.students.length>4)toast('Heads up: '+st.students.length+' students at this station',true);save();render();$('#newStu').focus()}
+  else if(f==='addTask'){const st=stn(c,S.ui.station),l=$('#newTask').value.trim();if(!l)return;st.adhoc.push({id:uid(),type:'check',label:l,points:Math.max(0,+$('#newTaskPts').value||0),adhoc:true});save();render()}
+  else if(f==='exclude'){const d=$('#exDay').value;if(!d)return;(($('#exAll').checked)?S.classes:[c]).forEach(x=>x.excluded[d]=true);save();render()}
+});
+document.addEventListener('change',e=>{const el=e.target,k=el.dataset.chg;if(!k)return;const c=C(),f=el.dataset.f;
+  if(k==='pickClass'){S.ui.classId=el.value;if(S.ui.view==='station')S.ui.view='class';save();render();return}
+  if(k==='cls'){if(f==='reachedOnly')c[f]=el.checked;else if(f==='stationCount')c[f]=Math.max(1,Math.min(40,+el.value||12));else c[f]=el.value.trim()}
+  else if(k==='tpl'){const it=c.template[+el.dataset.i];if(f==='points'||f==='level')it[f]=Math.max(0,+el.value||0);else it[f]=el.value;if(f==='type'&&it.type==='check'&&it.points==null)it.points=10}
+  else if(k==='set'){S.settings[f]=f==='target'?Math.max(0.5,+el.value||2):el.value}
+  else if(k==='wd'){S.settings.days=[...document.querySelectorAll('[data-chg=wd]:checked')].map(x=>+x.value)}
+  else if(k==='pts'){S.settings.pts[f]=Math.max(0,+el.value||0)}
+  else if(k==='sync'){if(f==='on'){S.sync.on=el.checked;if(!el.checked)S.sync.outbox=[];if(el.checked&&!S.sync.key)S.sync.key=newKey()}else S.sync[f]=el.value.trim();S.sync.err=null;store();render();if(S.sync.on&&f==='on')syncNow(false);return}
+  save();if(k!=='tpl'||f==='type')render();else $('#undoBtn').disabled=!S.undo.length;
+});
+/* ---------- Google Sheet sync ---------- */
+const URL_OK=u=>/^https:\/\/script\.google(usercontent)?\.com\/\S*$/.test(u)||(!!window.QG_TEST_SYNC&&/^http:\/\/127\.0\.0\.1:\d+\//.test(u));
+function newKey(){const a=new Uint8Array(18);crypto.getRandomValues(a);return Array.from(a,b=>'abcdefghjkmnpqrstuvwxyz23456789'[b%31]).join('').replace(/(.{6})(?!$)/g,'$1-')}
+function queueEv(c,n,it,s,v,isNew,pre){if(!S.sync.on)return;
+  S.sync.outbox.push({id:uid()+uid(),ts:Date.now(),date:today(),cls:c.name+' '+c.section,station:c.stationWord+' '+n,student:s.name,
+    item:it.label,mark:(pre||'')+(it.type==='rubric'?(v?RLAB[v]:'Cleared'):(v?'Done':'Not done')),points:pts(it,v),newCheck:!!isNew});
+  if(S.sync.outbox.length>5000)S.sync.outbox.splice(0,S.sync.outbox.length-5000)}
+function snapshot(){return S.classes.map(c=>{const rows=[];for(let n=1;n<=c.stationCount;n++){const st=c.stations[n];if(!st)continue;
+  st.students.forEach(s=>{const pr=project(c,st,s.id),pa=particip(c,s);rows.push([c.stationWord+' '+n,s.name,pr.pct==null?'':pr.pct,pr.e+'/'+pr.p,pa.pct==null?'':pa.pct,pa.n,pa.days,pa.avg==null?'':+pa.avg.toFixed(2),
+    items(c,st).map(it=>{const v=eff(st,it,s.id);return it.label+': '+(it.type==='rubric'?(RLAB[v]||'-'):(v?'done':'-'))}).join('; ')])})}
+  return{name:c.name+' '+c.section,rows}})}
+function syncStatus(){const y=S.sync;if(!y.on)return'Sync is off.';const n=y.outbox.length;
+  if(!y.url)return'Paste the web app URL to start syncing.';
+  if(y.err)return'Not synced: '+y.err+'. '+n+' waiting; will retry.';
+  return(y.last?'Last synced '+new Date(y.last).toLocaleString([],{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}):'Not synced yet')+'. '+n+' waiting.'}
+function showSync(){document.querySelectorAll('[data-syncline]').forEach(el=>el.textContent=syncStatus())}
+let syncT,syncBusy=false;
+function scheduleSync(){clearTimeout(syncT);syncT=setTimeout(()=>syncNow(false),3000)}
+async function syncNow(test){
+  const y=S.sync;if(!y.on&&!test)return;
+  if(!URL_OK(y.url)){y.err='the URL must start with https://script.google.com/';store();showSync();if(test)toast('Check the web app URL',true);return}
+  if(!y.key){y.err='no secret key';store();showSync();return}
+  if(syncBusy){scheduleSync();return}syncBusy=true;
+  try{
+    for(let round=0;round<20;round++){
+      const batch=test?[]:y.outbox.slice(0,300);
+      const body={key:y.key,app:'QuickGrade',v:1,test:!!test,sentAt:new Date().toISOString(),events:batch,summary:test?null:snapshot()};
+      const ac=new AbortController(),to=setTimeout(()=>ac.abort(),25000);let r;
+      try{r=await fetch(y.url,{method:'POST',redirect:'follow',cache:'no-store',credentials:'omit',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body),signal:ac.signal})}
+      finally{clearTimeout(to)}
+      const txt=await r.text();let j;
+      try{j=JSON.parse(txt)}catch(e){throw new Error(r.status>=400?'the Sheet answered '+r.status+' (check the deployment is set to Anyone)':'the reply was not from the QuickGrade script (check the URL and that access is Anyone)')}
+      if(!j.ok)throw new Error(j.error||'the script refused the request');
+      if(test){y.err=null;store();showSync();toast('Connected to "'+(j.sheet||'your Sheet')+'"',true);return}
+      const got=new Set(j.received||[]);y.outbox=y.outbox.filter(e=>!got.has(e.id));y.last=Date.now();y.err=null;store();
+      if(!y.outbox.length||!got.size)break;
+    }
+    showSync();
+  }catch(e){y.err=e.name==='AbortError'?'timed out':(e.name==='TypeError'?'no connection to the Sheet':e.message);store();showSync();if(test)toast('Test failed: '+y.err,true)}
+  finally{syncBusy=false}
+}
+window.addEventListener('online',()=>{if(S.sync.on)syncNow(false)});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&S.sync.on&&S.sync.outbox.length)syncNow(false)});
+setInterval(()=>{if(S.sync.on&&S.sync.outbox.length&&navigator.onLine!==false)syncNow(false)},60000);
+load();render();if(S.sync.on&&S.sync.outbox.length)syncNow(false);
+if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+</body>
+</html>

@@ -88,6 +88,28 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
 .cmt{width:100%;min-height:72px;border:2px solid #8792a3;border-radius:10px;padding:10px 12px;font:inherit;background:#fff;resize:vertical}
 .setby{font-size:13px;font-weight:700;color:var(--navy)}
 .cellbtn{background:none;border:0;padding:0;min-height:44px;width:100%;text-align:right;font:inherit;color:var(--focus);text-decoration:underline}
+.subs{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px;margin:8px 0 4px}
+.sub{min-height:52px;border-radius:12px;border:2px solid var(--line);background:#fff;text-align:left;padding:6px 12px;font-weight:600;font-size:16px;color:var(--ink)}
+.sub[aria-pressed=true]{background:#e3f1e7;border-color:var(--meets);color:#0f3d1e}
+.sub .bx{display:inline-block;width:1.4em;font-weight:800}
+details.lv{border-top:1px solid var(--line);padding:4px 0}
+details.lv:first-of-type{border-top:0}
+details.lv>summary{min-height:52px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;cursor:pointer;font-weight:700;font-size:18px;list-style:none}
+details.lv>summary::-webkit-details-marker{display:none}
+details.lv>summary::before{content:'▸';font-size:16px;color:var(--navy)}
+details.lv[open]>summary::before{content:'▾'}
+.lvcount{font-weight:600;font-size:15px;color:var(--muted)}
+.hint{font-size:13px;color:var(--muted);margin:0 0 4px}
+.bar{display:inline-block;width:70px;height:12px;border:1.5px solid var(--navy);border-radius:6px;vertical-align:-1px;overflow:hidden;background:#fff}
+.bar>span{display:block;height:100%;background:var(--navy)}
+.plv{font-size:14px;color:var(--ink);display:flex;gap:6px;align-items:center}
+.plv b{min-width:3.2em}
+.stuck{display:inline-block;font-size:13px;font-weight:700;color:#fff;background:var(--notyet);border-radius:6px;padding:1px 7px;margin:2px 4px 2px 0}
+.cur{font-weight:700;color:var(--navy);font-size:15px}
+.next{font-size:14px;color:var(--ink)}
+.trk{display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 8px}
+.trk button{min-height:48px;padding:0 14px;border-radius:10px;border:2px solid var(--navy);background:#fff;color:var(--navy);font-weight:700}
+.trk button[aria-pressed=true]{background:var(--navy);color:#fff}
 .warn{background:#fff4d6;border:2px solid #8a4b00;border-radius:12px;padding:10px 12px;margin-bottom:12px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 </style>
@@ -99,6 +121,7 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
   <select id="classPick" data-chg="pickClass"></select>
   <span class="spacer"></span>
   <button class="hbtn" data-act="nav" data-view="class" id="navStations">Stations</button>
+  <button class="hbtn" data-act="nav" data-view="progress" id="navProgress">Progress</button>
   <button class="hbtn" data-act="nav" data-view="summary" id="navSummary">Summary</button>
   <button class="hbtn" data-act="nav" data-view="settings" id="navSettings">Setup</button>
   <button class="hbtn" data-act="undo" id="undoBtn" aria-label="Undo last change">Undo</button>
@@ -134,16 +157,68 @@ function defaults(){
     classes:c,undo:[],ui:{classId:c[0].id,view:'class',station:null}};
 }
 let S;
+/* ---------- standard progress subtasks (from Matt's materials) ---------- */
+const SUBS={
+ '6th':{tracks:[],levels:[{key:'P',label:'Plan',short:'Plan',hint:'Plan to game'},{key:'B',label:'Build',short:'Build',hint:'Game works'},{key:'E',label:'Win, lose, restart',short:'End',hint:'Win / lose / restart'},{key:'T',label:'Test and fix',short:'Test',hint:'Test and fix'},{key:'X',label:'Explain-It',short:'Explain',hint:'Explain-It check'}],
+  subs:{P:['Game Plan filled in','Storyboard sketched','Plan sign-off','Pseudocode written'],B:['Player moves with controls','Goal works','Obstacle works','Score changes'],E:['Can win','Can lose','Restart starts fresh'],T:['Bug logged + fix tried','A classmate played it','Changed one thing after'],X:['Answer 1: variable or broadcast','Answer 2: how it ends','Answer 3: bug I fixed']}},
+ '7th':{tracks:[{key:'tk',label:'Tkinter'},{key:'pg',label:'Pygame'},{key:'g2',label:'Godot 2D'},{key:'g3',label:'Godot 3D'}],
+  levels:[{key:'L1',label:'Level 1',short:'L1',hint:'It runs, Input and logic'},{key:'L2',label:'Level 2',short:'L2',hint:'It runs, Input and logic'},{key:'L3',label:'Level 3: Build Sheet',short:'L3',hint:'Plan (Level 3)'}],
+  subs:{L1:{tk:['Quest 1-1: The First Window','Quest 1-2: The Counting Button','Quest 1-3: Colors and the Reset Spell','Quest 1-4: The Riddle Gate','Final Quest','Explain-It check','Checkpoint 1: The First Trial'],
+     pg:['Quest 1-1: The Empty Realm','Quest 1-2: The Golden Square','Quest 1-3: The Square Awakens','Quest 1-4: The Red Wanderer','Final Quest','Explain-It check','Checkpoint 1: The First Hunt'],
+     g2:['Quest 1-1: The New Project','Quest 1-2: The Hero Appears','Quest 1-3: The Hero Moves','Quest 1-4: Which Way?','Final Quest','Explain-It check','Checkpoint 1: The First Trial'],
+     g3:['Quest 1-1: The Ground','Quest 1-2: The Hero Appears','Quest 1-3: The Hero\u2019s Mind','Quest 1-4: Lights, Camera','Final Quest','Explain-It check','Checkpoint 1: The First Trial']},
+   L2:{tk:['Quest 2-1: The Name Scroll','Quest 2-2: The Riddle Gate Returns','Quest 2-3: Fair Judging','Quest 2-4: The Scorekeeper','Final Quest: The Plan Grows','Explain-It check','Checkpoint 2: The Second Trial'],
+     pg:['Quest 2-1: The Sky Gem','Quest 2-2: The Tally Sprite','Quest 2-3: The Wanderer Bites','Quest 2-4: The Gloom','Final Quest: The Plan Grows','Explain-It check','Checkpoint 2: The Second Hunt'],
+     g2:['Quest 2-1: Ready for Danger','Quest 2-2: The Creeps','Quest 2-3: The Main Stage','Quest 2-4: The Heads-Up Display','Quest 2-5: Game On','The Road Ahead','Explain-It check','Checkpoint 2: The Second Trial'],
+     g3:['Quest 2-1: The Creeps','Quest 2-2: The Spawn Path','Quest 2-3: Jump and Squash','Quest 2-4: The Hero Falls','Quest 2-5: Score and Retry','The Road Ahead','Explain-It check','Checkpoint 2: The Second Trial']},
+   L3:['The Plan','Sketch the Screen','Scope Check','Write the Rules First','1. Playable core','2. One feature','3. Polish','4. Share','Explain-It check']}},
+ '8th':{tracks:[],levels:[{key:'L1',label:'Level 1: Plan It',short:'L1',hint:'Clean HTML (Level 1)'},{key:'L2',label:'Level 2: Pages and Content',short:'L2',hint:'Content and menu (Level 2)'},{key:'L3',label:'Level 3: Theme',short:'L3',hint:'CSS theme (Level 3)'},{key:'L4',label:'Level 4: Layout & Polish',short:'L4',hint:''},{key:'B',label:'Bonus Level: Basic JavaScript (optional)',short:'Bonus',hint:'',optional:true}],
+  subs:{L1:['Quest 1-1: Form Your Party','Quest 1-2: Build the Skeleton','Quest 1-3: Neat Code','Quest 1-4: Make Your Pages','Explain-It check','Checkpoint 1 passed'],
+   L2:['Quest 2-1: Words That Matter','Quest 2-2: Make a List','Quest 2-3: The Menu','Quest 2-4: Picture Power','Click Check done','Explain-It check','Checkpoint 2: The HTML Gate'],
+   L3:['Quest 3-1: The Style Scroll','Quest 3-2: Colors That Work','Quest 3-3: Fonts and Lists','Explain-It check','Checkpoint 3: Theme It'],
+   L4:['Quest 4-1: Class and ID','Quest 4-2: The Box Model','Quest 4-3: Menu Bar','Quest 4-4: Final Polish','Explain-It check','Checkpoint 4: Polish It'],
+   B:['Quest B-1: Script File','Quest B-2: Variables','Quest B-3: Click Events','Quest B-4: Change the Page','Explain-It check','Bonus Checkpoint: Try It']}}
+};
+const gradeKey=nm=>{const g=String(nm||'').trim().slice(0,3);return SUBS[g]?g:null};
+function stdSubs(g){const d=SUBS[g];if(!d)return null;const subs=[];
+  d.levels.forEach(l=>{const v=d.subs[l.key];
+    if(Array.isArray(v))v.forEach(label=>subs.push({id:uid(),type:'check',sub:true,label,grp:l.key,trk:null,points:0}));
+    else Object.keys(v).forEach(t=>v[t].forEach(label=>subs.push({id:uid(),type:'check',sub:true,label,grp:l.key,trk:t,points:0})))});
+  return{levels:JSON.parse(JSON.stringify(d.levels)),tracks:JSON.parse(JSON.stringify(d.tracks)),subs}}
+function applyStdSubs(c,keepIds){const g=gradeKey(c.name),d=stdSubs(g);if(!d)return false;
+  const old={};(c.subs||[]).forEach(s=>old[s.grp+'|'+(s.trk||'')+'|'+s.label]=s);
+  d.subs.forEach(s=>{const o=keepIds&&old[s.grp+'|'+(s.trk||'')+'|'+s.label];if(o){s.id=o.id;s.points=o.points||0}});
+  c.levels=d.levels;c.tracks=d.tracks;c.subs=d.subs;return true}
+function isStdTemplate(c){const t=stdTpl(c.name);if(!t)return false;const a=c.template.map(i=>i.label).sort().join('|'),b=t.map(i=>i.label).sort().join('|');return a===b}
+function migrate(){S.classes.forEach(c=>{if(c.subsVer)return;c.subs=c.subs||[];c.levels=c.levels||[];c.tracks=c.tracks||[];
+  if(isStdTemplate(c)&&!c.subs.length)applyStdSubs(c,false);c.subsVer=1})}
+
+/* ---------- progress math ---------- */
+const lvOf=(c,k)=>(c.levels||[]).find(l=>l.key===k);
+function lvItems(c,st,k){return(c.subs||[]).filter(s=>s.grp===k&&(!s.trk||s.trk===(st&&st.track)))}
+function needsTrack(c,st){return !!(c.tracks&&c.tracks.length&&!(st&&st.track))}
+function progress(c,st){
+  const lv=(c.levels||[]).map(l=>{const its=lvItems(c,st,l.key),done=its.filter(i=>eff(st,i,null)>0).length;
+    return{key:l.key,label:l.label,short:l.short||l.key,optional:!!l.optional,hint:l.hint||'',done,total:its.length,pct:its.length?Math.round(done/its.length*100):null,items:its}});
+  let cur=lv.find(l=>!l.optional&&l.total&&l.done<l.total)||lv.find(l=>l.total&&l.done<l.total)||null;
+  const next=cur?cur.items.find(i=>!(eff(st,i,null)>0)):null;
+  return{levels:lv,cur,next,allDone:!cur&&lv.some(l=>l.total),pickTrack:needsTrack(c,st)}}
+function stuckDays(c,stu){const days=countedDays(c,stu);let last='';c.credits.forEach(k=>{if(k.sid===stu.id&&k.d>last)last=k.d});
+  return days.filter(d=>d>last).length}
+const isStuck=(c,stu)=>stuckDays(c,stu)>=(+S.settings.stuckDays||2);
+const trackLabel=(c,st)=>{const t=(c.tracks||[]).find(x=>x.key===(st&&st.track));return t?t.label:''};
+function progText(p){return p.levels.filter(l=>l.total).map(l=>l.short+' '+l.done+'/'+l.total).join('; ')}
+function curText(p){return p.pickTrack?'Pick a track':p.cur?p.cur.label:p.allDone?'All done':'—'}
 function load(){try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){S=null}
   if(!S||!Array.isArray(S.classes)||!S.classes.length)S=defaults();
-  S.undo=S.undo||[];S.ui=S.ui||{view:'class'};S.version=2;S.sync=Object.assign({on:false,url:'',key:'',outbox:[],last:null,err:null},S.sync||{});
+  S.undo=S.undo||[];S.ui=S.ui||{view:'class'};S.version=3;if(S.settings.stuckDays==null)S.settings.stuckDays=2;migrate();S.sync=Object.assign({on:false,url:'',key:'',outbox:[],last:null,err:null},S.sync||{});
   if(!S.classes.find(c=>c.id===S.ui.classId))S.ui.classId=S.classes[0].id;}
 function store(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){alert('Could not save on this iPad (storage full or blocked). Export a backup now.')}}
 function save(){store();if(S.sync&&S.sync.on)scheduleSync()}
 const C=()=>S.classes.find(c=>c.id===S.ui.classId);
 const cname=c=>c.name+' · '+c.section+(c.note?' ('+c.note+')':'');
 function stn(c,n){return c.stations[n]||(c.stations[n]={students:[],adhoc:[],marks:{}})}
-function items(c,st){return c.template.concat(st?st.adhoc:[])}
+function items(c,st){return c.template.concat((c.subs||[]).filter(i=>!i.trk||i.trk===(st&&st.track)),st?st.adhoc:[])}
 function findItem(c,st,id){return items(c,st).find(i=>i.id===id)}
 function eff(st,it,sid){const m=st.marks[it.id];if(!m)return 0;if(sid&&m.s&&m.s[sid]!=null)return m.s[sid];return m.g||0}
 function hasOverride(st,it,sid){const m=st.marks[it.id];return !!(m&&m.s&&m.s[sid]!=null)}
@@ -156,6 +231,7 @@ function project(c,st,sid){
   if(c.reachedOnly)c.template.forEach(it=>{if(it.level&&eff(st,it,sid)>0)reached=Math.max(reached,it.level)});
   let e=0,p=0;
   c.template.forEach(it=>{if(c.reachedOnly&&it.level&&it.level>reached)return;e+=pts(it,eff(st,it,sid));p+=maxPts(it)});
+  (c.subs||[]).forEach(it=>{if(it.trk&&it.trk!==st.track)return;if(+it.points>0){e+=pts(it,eff(st,it,sid));p+=maxPts(it)}}); // subtasks: progress-only unless given points
   st.adhoc.forEach(it=>{e+=pts(it,eff(st,it,sid))}); // quick tasks = bonus points only
   return{e,p,pct:p?Math.round(e/p*100):null};
 }
@@ -219,11 +295,11 @@ let tt;function toast(msg,noUndo){const el=$('#toast');$('#toastMsg').textConten
 function render(){
   const c=C();
   $('#classPick').innerHTML=S.classes.map(x=>`<option value="${x.id}"${x.id===c.id?' selected':''}>${esc(cname(x))}</option>`).join('');
-  ['class','summary','settings'].forEach(v=>{const b=$('#nav'+{class:'Stations',summary:'Summary',settings:'Settings'}[v]);
+  ['class','progress','summary','settings'].forEach(v=>{const b=$('#nav'+{class:'Stations',progress:'Progress',summary:'Summary',settings:'Settings'}[v]);
     if(S.ui.view===v||(v==='class'&&S.ui.view==='station'))b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
   $('#undoBtn').disabled=!S.undo.length;
   const v=S.ui.view;
-  $('#app').innerHTML=(v==='station'?vStation(c):v==='summary'?vSummary(c):v==='settings'?vSettings(c):vClass(c))+footer();
+  $('#app').innerHTML=(v==='station'?vStation(c):v==='progress'?vProgress(c):v==='summary'?vSummary(c):v==='settings'?vSettings(c):vClass(c))+footer();
 }
 function footer(){
   const lb=S.settings.lastBackup,old=!lb||(Date.now()-lb>7*864e5);
@@ -237,7 +313,7 @@ function vClass(c){
     if(!ss.length){h+=`<button class="tile empty" data-act="open" data-n="${n}"><span class="num">${esc(c.stationWord)} ${n}</span><span class="names">Empty · tap to add</span></button>`;continue}
     const pr=avg(ss.map(s=>project(c,st,s.id).pct)),pa=avg(ss.map(s=>particip(c,s).pct)),td=ss.reduce((x,s)=>x+particip(c,s).td,0);
     h+=`<button class="tile" data-act="open" data-n="${n}"><span class="num">${esc(c.stationWord)} ${n}</span><span class="names">${ss.map(s=>esc(s.name)).join(', ')}</span>
-    <span class="stats">Project <b>${fmt(pr)}</b></span><span class="stats">Participation <b>${fmt(pa)}</b></span><span class="stats">New today <b>${td}</b></span></button>`}
+    <span class="stats">Project <b>${fmt(pr)}</b></span><span class="stats">Participation <b>${fmt(pa)}</b></span><span class="stats">New today <b>${td}</b></span>${(c.levels||[]).length?(()=>{const pg=progress(c,st);return `<span class="cur">${esc(curText(pg))}</span>${ss.some(s=>isStuck(c,s))?'<span><span class="stuck">Stuck</span></span>':''}`})():''}</button>`}
   return h+'</div>';
 }
 function ctl(n,it,v,sid){
@@ -259,7 +335,8 @@ function vStation(c){
   if(!ss.length)h+=`<span class="stats">No students yet. Add 1–4 below (names or initials).</span>`;
   h+=`</div><form class="row" data-form="addStudent" style="margin-top:10px"><label class="sr" for="newStu">Student name or initials</label><input type="text" id="newStu" placeholder="Name or initials (comma for several)" autocomplete="off" autocapitalize="words" style="flex:1;min-width:200px"><button class="btn primary">Add</button></form>
   <p style="margin:12px 0 0"><label for="stComment" style="font-weight:600">Station comment (optional)</label><textarea id="stComment" class="cmt" data-cmt="station" placeholder="Notes for this station. Saves as you type.">${esc(st.comment||'')}</textarea></p></div>`;
-  h+=`<div class="card">`;
+  if((c.levels||[]).length)h+=progCard(c,st,n);
+  h+=`<div class="card"><h3 style="margin-top:0">Grade</h3>`;
   c.template.forEach(it=>h+=itemBlock(c,st,n,it));
   if(!c.template.length)h+=`<p class="stats">No checklist items. Add them in Setup.</p>`;
   h+=`</div><div class="card"><h3 style="margin-top:0">Quick tasks for this station</h3>`;
@@ -267,6 +344,33 @@ function vStation(c){
   h+=`<form class="row" data-form="addTask"><label class="sr" for="newTask">Quick task</label><input type="text" id="newTask" placeholder="e.g. Added sound effect" style="flex:1;min-width:180px" autocomplete="off"><label class="sr" for="newTaskPts">Bonus points</label><input type="number" id="newTaskPts" value="0" min="0" style="width:90px" inputmode="numeric"><button class="btn">Add task</button></form>
   <p class="stats">Quick tasks count as new checks for participation. Points are bonus (they don't raise points possible).</p></div>`;
   return h;
+}
+let openLv={};
+function progCard(c,st,n){
+  const pg=progress(c,st);
+  let h=`<div class="card"><h3 style="margin-top:0">Progress</h3>`;
+  if(c.tracks&&c.tracks.length)h+=`<div class="trk" role="group" aria-label="Track">${c.tracks.map(t=>`<button data-act="track" data-n="${n}" data-k="${t.key}" aria-pressed="${st.track===t.key}">${st.track===t.key?'✓ ':''}${esc(t.label)}</button>`).join('')}</div>${pg.pickTrack?'<p class="hint">Pick this station\'s track to see its Level 1 and 2 quests.</p>':''}`;
+  if(!pg.pickTrack)h+=`<p class="next" style="margin:0 0 6px"><span class="cur">${esc(curText(pg))}</span>${pg.next?' · Next: '+esc(pg.next.label):''}</p>`;
+  pg.levels.forEach(l=>{if(!l.total)return;const key=c.id+'|'+n+'|'+l.key,open=openLv[key]!=null?openLv[key]:(pg.cur&&pg.cur.key===l.key);
+    h+=`<details class="lv" data-lv="${esc(key)}"${open?' open':''}><summary>${esc(l.label)} <span class="lvcount">${l.done}/${l.total}${l.done===l.total?' ✓':''}</span></summary>
+    ${l.hint?`<p class="hint">Grades: ${esc(l.hint)}</p>`:''}<div class="subs">${l.items.map(i=>{const v=eff(st,i,null)>0;
+      return `<button class="sub" aria-pressed="${v}" data-act="mark" data-n="${n}" data-item="${i.id}" data-v="1"><span class="bx" aria-hidden="true">${v?'✓':'☐'}</span>${esc(i.label)}${+i.points>0?' <small>('+i.points+' pts)</small>':''}</button>`}).join('')}</div></details>`});
+  return h+`<p class="hint" style="margin-top:8px">Each check counts as a new check for everyone at this station.</p></div>`;
+}
+function vProgress(c){
+  const only=!!S.ui.stuckOnly;let cards='',nStuck=0,nAll=0;
+  for(let n=1;n<=c.stationCount;n++){const st=c.stations[n];if(!st||!st.students.length)continue;nAll++;
+    const pg=progress(c,st),stk=st.students.map(s=>({s,d:stuckDays(c,s)})).filter(x=>x.d>=(+S.settings.stuckDays||2));if(stk.length)nStuck++;
+    if(only&&!stk.length)continue;
+    cards+=`<button class="tile" data-act="open" data-n="${n}"><span class="num">${esc(c.stationWord)} ${n}${trackLabel(c,st)?` <span class="stats">${esc(trackLabel(c,st))}</span>`:''}</span>
+    <span class="names">${st.students.map(s=>esc(s.name)).join(', ')}</span>
+    ${stk.length?`<span>${stk.map(x=>`<span class="stuck">Stuck ${x.d} days: ${esc(x.s.name)}</span>`).join('')}</span>`:''}
+    <span class="cur">${esc(curText(pg))}</span>${pg.next?`<span class="next">Next: ${esc(pg.next.label)}</span>`:''}
+    ${pg.levels.filter(l=>l.total).map(l=>`<span class="plv"><b>${esc(l.short)}</b><span class="bar" aria-hidden="true"><span style="width:${l.pct}%"></span></span>${l.pct}%</span>`).join('')}</button>`}
+  return `<h2>Progress · ${esc(cname(c))}</h2>
+  ${(c.levels||[]).length?`<div class="row" style="margin-bottom:12px"><button class="btn small" data-act="stuckOnly" aria-pressed="${only}">${only?'✓ Showing stuck only':'Show stuck only'}</button><span class="stats">${nStuck} of ${nAll} stations have someone stuck (no new checks in ${esc(S.settings.stuckDays||2)}+ class days).</span></div>
+  ${cards?`<div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(220px,1fr))">${cards}</div>`:`<p>${only?'Nobody is stuck right now.':'No students in this class yet.'}</p>`}`
+  :`<p>This class has no progress subtasks. In Setup, use "Reset to standard rows" to load them, or add your own.</p>`}`;
 }
 function itemBlock(c,st,n,it){
   const ss=st.students,v=eff(st,it,null),diff=ss.filter(s=>hasOverride(st,it,s.id)).length;
@@ -305,13 +409,20 @@ function vSettings(c){
     <label><span class="sr">Level</span><input type="number" min="0" max="9" inputmode="numeric" data-chg="tpl" data-i="${i}" data-f="level" value="${it.level||0}" style="width:70px" aria-label="Level for ${esc(it.label)}"></label>
     <span class="ctl"><button class="btn small" data-act="tplMove" data-i="${i}" data-d="-1" aria-label="Move ${esc(it.label)} up">↑</button><button class="btn small" data-act="tplMove" data-i="${i}" data-d="1" aria-label="Move ${esc(it.label)} down">↓</button><button class="btn small danger" data-act="tplDel" data-i="${i}" aria-label="Remove ${esc(it.label)}">✕</button></span></div>`});
   h+=`<div class="row" style="margin-top:8px"><button class="btn small" data-act="tplAdd" data-t="rubric">+ Rubric row</button><button class="btn small" data-act="tplAdd" data-t="check">+ Task</button><button class="btn small" data-act="tplCopy">Copy checklist to other section</button>${stdTpl(c.name)?`<button class="btn small" data-act="tplStd">Reset to standard ${esc(c.name.trim().slice(0,3))} rows</button>`:''}</div>
+  <h3>Progress subtasks</h3><p class="stats">Checkboxes under each Level on the station screen. They count as new checks for participation. They don't change the grade unless you give them points.</p>
+  ${(c.levels||[]).map(l=>{const its=(c.subs||[]).filter(x=>x.grp===l.key);return `<details class="lv"><summary>${esc(l.label)} <span class="lvcount">${its.length} subtasks</span></summary>
+    ${its.map(x=>`<div class="tpl" style="grid-template-columns:1fr 90px auto"><label class="sr" for="sl${x.id}">Subtask name</label><input type="text" id="sl${x.id}" data-chg="sub" data-id="${x.id}" data-f="label" value="${esc(x.label)}">
+    <label><span class="sr">Points for ${esc(x.label)}</span><input type="number" min="0" inputmode="numeric" data-chg="sub" data-id="${x.id}" data-f="points" value="${+x.points||0}" style="width:80px" title="Points (0 = progress only)"></label>
+    <span class="ctl">${x.trk?`<span class="badge">${esc((c.tracks.find(t=>t.key===x.trk)||{}).label||x.trk)}</span>`:''}<button class="btn small danger" data-act="subDel" data-id="${x.id}" aria-label="Remove ${esc(x.label)}">✕</button></span></div>`).join('')}
+    <button class="btn small" data-act="subAdd" data-g="${l.key}" style="margin:6px 0">+ Subtask</button></details>`}).join('')||'<p class="stats">None. "Reset to standard rows" loads the standard subtasks for 6th, 7th, and 8th.</p>'}
   <h3>Days that don't count for this class</h3><p class="stats">Event days, sub days, field trips. Students are not penalized on these days. (Mark one student absent from their name on the station screen.)</p>
   <div class="chips">${Object.keys(c.excluded).sort().map(d=>`<button class="chip" data-act="unexclude" data-d="${d}" aria-label="Count ${nice(d)} again">${nice(d)} ✕</button>`).join('')||'<span class="stats">None</span>'}</div>
   <form class="row" data-form="exclude" style="margin-top:8px"><label class="sr" for="exDay">Date to skip</label><input type="date" id="exDay" value="${today()}"><button class="btn small">Skip this day</button><label class="chk"><input type="checkbox" id="exAll"> All classes</label></form>
   <div class="row" style="margin-top:14px"><button class="btn small" data-act="addClass">+ Add class</button><button class="btn small danger" data-act="delClass">Delete this class</button></div></div>
   <div class="card"><h3 style="margin-top:0">Participation (all classes)</h3>
   <div class="row"><label>Start date<br><input type="date" data-chg="set" data-f="start" value="${esc(s.start)}"></label>
-  <label>New checks a day for full credit<br><input type="number" min="0.5" step="0.5" inputmode="decimal" data-chg="set" data-f="target" value="${esc(s.target)}" style="width:110px"></label></div>
+  <label>New checks a day for full credit<br><input type="number" min="0.5" step="0.5" inputmode="decimal" data-chg="set" data-f="target" value="${esc(s.target)}" style="width:110px"></label>
+  <label>Flag as stuck after this many class days with no new checks<br><input type="number" min="1" step="1" inputmode="numeric" data-chg="set" data-f="stuckDays" value="${esc(s.stuckDays||2)}" style="width:110px"></label></div>
   <fieldset style="border:0;padding:0;margin:10px 0 0"><legend style="font-weight:600">Which days count</legend>
   <label class="chk"><input type="radio" name="mode" data-chg="set" data-f="mode" value="weekdays"${s.mode==='weekdays'?' checked':''} style="width:26px;height:26px"> Every class weekday (today counts once you record a check in that class)</label>
   <label class="chk"><input type="radio" name="mode" data-chg="set" data-f="mode" value="graded"${s.mode==='graded'?' checked':''} style="width:26px;height:26px"> Only days I recorded at least one check in that class</label></fieldset>
@@ -367,10 +478,10 @@ function download(name,text,type){
 function exportJson(){S.settings.lastBackup=Date.now();save();const o=Object.assign({},S,{undo:[]});download('quickgrade-backup-'+today()+'.json',JSON.stringify(o,null,1),'application/json');render()}
 function csv(){
   const q=v=>{v=String(v==null?'':v);return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
-  const L=[['Class','Section','Station','Student','Project %','Points earned','Points possible','Participation %','New checks','Class days counted','Avg checks per day','Participation set by','Station comment','Student comment','Item marks'].join(',')];
+  const L=[['Class','Section','Station','Student','Project %','Points earned','Points possible','Participation %','New checks','Class days counted','Avg checks per day','Participation set by','Station comment','Student comment','Item marks','Track','Current level','Next quest','Level progress','Class days with no new checks'].join(',')];
   S.classes.forEach(c=>{for(let n=1;n<=c.stationCount;n++){const st=c.stations[n];if(!st)continue;st.students.forEach(s=>{const pr=project(c,st,s.id),pa=particip(c,s);
-    const im=items(c,st).map(it=>{const v=eff(st,it,s.id);return it.label+': '+(it.type==='rubric'?(RLAB[v]||'-'):(v?'done':'-'))}).join('; ');
-    L.push([c.name,c.section,c.stationWord+' '+n,s.name,pr.pct==null?'':pr.pct,pr.e,pr.p,pa.pct==null?'':pa.pct,pa.n,pa.days,pa.avg==null?'':pa.avg.toFixed(2),pa.set?'Teacher':'Auto',st.comment||'',s.comment||'',im].map(q).join(','))})}});
+    const pg=progress(c,st);const im=items(c,st).filter(it=>!it.sub).map(it=>{const v=eff(st,it,s.id);return it.label+': '+(it.type==='rubric'?(RLAB[v]||'-'):(v?'done':'-'))}).join('; ');
+    L.push([c.name,c.section,c.stationWord+' '+n,s.name,pr.pct==null?'':pr.pct,pr.e,pr.p,pa.pct==null?'':pa.pct,pa.n,pa.days,pa.avg==null?'':pa.avg.toFixed(2),pa.set?'Teacher':'Auto',st.comment||'',s.comment||'',im,trackLabel(c,st),curText(pg),pg.next?pg.next.label:'',progText(pg),stuckDays(c,s)].map(q).join(','))})}});
   download('quickgrade-grades-'+today()+'.csv',L.join('\r\n'),'text/csv');
 }
 $('#importFile').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();
@@ -387,6 +498,10 @@ document.addEventListener('click',e=>{
     if(b.dataset.v==='same'){setMark(+b.dataset.n,it.id,sid,null);return}
     const v=+b.dataset.v,cur=eff(st,it,sid);const nv=cur===v?0:v;setMark(+b.dataset.n,it.id,sid,nv)}
   else if(a==='undo')undo();
+  else if(a==='track'){const st=stn(c,+b.dataset.n);st.track=st.track===b.dataset.k?null:b.dataset.k;save();render()}
+  else if(a==='stuckOnly'){S.ui.stuckOnly=!S.ui.stuckOnly;store();render()}
+  else if(a==='subDel'){const it=(c.subs||[]).find(x=>x.id===b.dataset.id);if(!it||!confirm('Remove "'+it.label+'" from every station in this class?'))return;c.subs=c.subs.filter(x=>x!==it);save();render()}
+  else if(a==='subAdd'){const l=prompt('New subtask for '+(lvOf(c,b.dataset.g)||{}).label);if(!l||!l.trim())return;c.subs.push({id:uid(),type:'check',sub:true,label:l.trim(),grp:b.dataset.g,trk:null,points:0});save();render()}
   else if(a==='setPart'){const st=stn(c,+b.dataset.n),s=st.students.find(x=>x.id===b.dataset.sid);if(!s)return;const pa=particip(c,s);
     const v=prompt('Participation % for '+s.name+' (0–100).\nLeave blank to go back to automatic'+(pa.auto!=null?' ('+pa.auto+'%)':'')+'.',s.partOverride!=null?s.partOverride:'');
     if(v===null)return;if(!setPart(c,+b.dataset.n,s,v.trim()))alert('Type a number from 0 to 100.');render()}
@@ -400,8 +515,9 @@ document.addEventListener('click',e=>{
   else if(a==='tplCopy'){const others=S.classes.filter(x=>x!==c&&x.name===c.name);if(!others.length){alert('No other section named '+c.name+'.');return}
     if(!confirm('Copy this checklist to '+others.map(cname).join(', ')+'? Their current marks on old items will no longer show.'))return;
     others.forEach(o=>o.template=c.template.map(it=>Object.assign({},it,{id:uid()})));save();toast('Checklist copied',true)}
-  else if(a==='tplStd'){const t=stdTpl(c.name);if(!t)return;if(!confirm('Replace this checklist with the standard '+c.name.trim().slice(0,3)+' rows ('+t.map(i=>i.label).join(', ')+')? Marks on the old items will no longer show. Students and comments stay.'))return;
-    c.template=t;save();render();toast('Standard rows loaded',true)}
+  else if(a==='tplStd'){const t=stdTpl(c.name);if(!t)return;if(!confirm('Replace this checklist with the standard '+c.name.trim().slice(0,3)+' rows ('+t.map(i=>i.label).join(', ')+')? Progress subtasks are reloaded too. Marks on rows and subtasks with the same names are kept. Students and comments stay.'))return;
+    const old={};c.template.forEach(i=>old[i.label]=i.id);t.forEach(i=>{if(old[i.label])i.id=old[i.label]});
+    c.template=t;applyStdSubs(c,true);c.subsVer=1;save();render();toast('Standard rows and subtasks loaded',true)}
   else if(a==='unexclude'){delete c.excluded[b.dataset.d];save();render()}
   else if(a==='addClass'){const nm=prompt('Class name (e.g. 7th Grade)');if(!nm)return;const sec=prompt('Section (e.g. Sec 3)')||'';const nc=mkClass(nm.trim(),sec.trim(),'',[]);S.classes.push(nc);S.ui.classId=nc.id;save();render()}
   else if(a==='delClass'){if(S.classes.length<2){alert('Keep at least one class.');return}if(!confirm('Delete '+cname(c)+' and all its stations and checks? Export a backup first if unsure.'))return;
@@ -425,11 +541,13 @@ document.addEventListener('submit',e=>{e.preventDefault();const f=e.target.datas
 let cmtT;document.addEventListener('input',e=>{const el=e.target,k=el.dataset&&el.dataset.cmt;if(!k)return;const c=C(),st=stn(c,S.ui.station);
   if(k==='station')st.comment=el.value;else{const s=st.students.find(x=>x.id===el.dataset.sid);if(s)s.comment=el.value}
   clearTimeout(cmtT);cmtT=setTimeout(save,600)});
+document.addEventListener('toggle',e=>{const d=e.target;if(d.dataset&&d.dataset.lv)openLv[d.dataset.lv]=d.open},true);
 document.addEventListener('change',e=>{const el=e.target,k=el.dataset.chg;if(!k)return;const c=C(),f=el.dataset.f;
   if(k==='pickClass'){S.ui.classId=el.value;if(S.ui.view==='station')S.ui.view='class';save();render();return}
   if(k==='cls'){if(f==='reachedOnly')c[f]=el.checked;else if(f==='stationCount')c[f]=Math.max(1,Math.min(40,+el.value||12));else c[f]=el.value.trim()}
   else if(k==='tpl'){const it=c.template[+el.dataset.i];if(f==='points'||f==='level')it[f]=Math.max(0,+el.value||0);else it[f]=el.value;if(f==='type'&&it.type==='check'&&it.points==null)it.points=10}
-  else if(k==='set'){S.settings[f]=f==='target'?Math.max(0.5,+el.value||2):el.value}
+  else if(k==='set'){S.settings[f]=f==='target'?Math.max(0.5,+el.value||2):f==='stuckDays'?Math.max(1,Math.round(+el.value||2)):el.value}
+  else if(k==='sub'){const it=(c.subs||[]).find(x=>x.id===el.dataset.id);if(!it)return;if(f==='points')it.points=Math.max(0,+el.value||0);else if(el.value.trim())it.label=el.value.trim();save();return}
   else if(k==='wd'){S.settings.days=[...document.querySelectorAll('[data-chg=wd]:checked')].map(x=>+x.value)}
   else if(k==='pts'){S.settings.pts[f]=Math.max(0,+el.value||0)}
   else if(k==='sync'){if(f==='on'){S.sync.on=el.checked;if(!el.checked)S.sync.outbox=[];if(el.checked&&!S.sync.key)S.sync.key=newKey()}else S.sync[f]=el.value.trim();S.sync.err=null;store();render();if(S.sync.on&&f==='on')syncNow(false);return}
@@ -440,12 +558,13 @@ const URL_OK=u=>/^https:\/\/script\.google(usercontent)?\.com\/\S*$/.test(u)||(!
 function newKey(){const a=new Uint8Array(18);crypto.getRandomValues(a);return Array.from(a,b=>'abcdefghjkmnpqrstuvwxyz23456789'[b%31]).join('').replace(/(.{6})(?!$)/g,'$1-')}
 function queueEv(c,n,it,s,v,isNew,pre){if(!S.sync.on)return;
   S.sync.outbox.push({id:uid()+uid(),ts:Date.now(),date:today(),cls:c.name+' '+c.section,station:c.stationWord+' '+n,student:s.name,
-    item:it.label,mark:(pre||'')+(it.type==='rubric'?(v?RLAB[v]:'Cleared'):(v?'Done':'Not done')),points:pts(it,v),newCheck:!!isNew});
+    item:(it.sub&&lvOf(c,it.grp)?lvOf(c,it.grp).short+' · ':'')+it.label,mark:(pre||'')+(it.type==='rubric'?(v?RLAB[v]:'Cleared'):(v?'Done':'Not done')),points:pts(it,v),newCheck:!!isNew});
   if(S.sync.outbox.length>5000)S.sync.outbox.splice(0,S.sync.outbox.length-5000)}
-function snapshot(){return S.classes.map(c=>{const rows=[];for(let n=1;n<=c.stationCount;n++){const st=c.stations[n];if(!st)continue;
+function snapshot(){return S.classes.map(c=>{const rows=[],prog=[];for(let n=1;n<=c.stationCount;n++){const st=c.stations[n];if(!st)continue;
   st.students.forEach(s=>{const pr=project(c,st,s.id),pa=particip(c,s);rows.push([c.stationWord+' '+n,s.name,pr.pct==null?'':pr.pct,pr.e+'/'+pr.p,pa.pct==null?'':pa.pct,pa.n,pa.days,pa.avg==null?'':+pa.avg.toFixed(2),
-    items(c,st).map(it=>{const v=eff(st,it,s.id);return it.label+': '+(it.type==='rubric'?(RLAB[v]||'-'):(v?'done':'-'))}).join('; '),pa.set?'Teacher':'Auto',cmtText(st,s)])})}
-  return{name:c.name+' '+c.section,rows}})}
+    items(c,st).filter(it=>!it.sub).map(it=>{const v=eff(st,it,s.id);return it.label+': '+(it.type==='rubric'?(RLAB[v]||'-'):(v?'done':'-'))}).join('; '),pa.set?'Teacher':'Auto',cmtText(st,s)]);
+    const pg=progress(c,st);prog.push([c.stationWord+' '+n,s.name,trackLabel(c,st),curText(pg),pg.next?pg.next.label:'',stuckDays(c,s)].concat((c.levels||[]).map(l=>{const x=pg.levels.find(y=>y.key===l.key);return x&&x.total?x.pct:''})))})}
+  return{name:c.name+' '+c.section,rows,progHeaders:['Station','Student','Track','Current level','Next quest','Days with no new checks'].concat((c.levels||[]).map(l=>l.label+' %')),progress:prog}})}
 function syncStatus(){const y=S.sync;if(!y.on)return'Sync is off.';const n=y.outbox.length;
   if(!y.url)return'Paste the web app URL to start syncing.';
   if(y.err)return'Not synced: '+y.err+'. '+n+' waiting; will retry.';
